@@ -6,6 +6,7 @@ import {
   formatAnnouncementMessage,
   formatFollowUpMessage,
   formatSummaryMessage,
+  normalizeGroupCode,
   submitHeadcountSchema,
 } from "../index";
 
@@ -57,16 +58,16 @@ describe("calculateTables", () => {
 });
 
 describe("calculateEventTableSummary", () => {
-  it("summarizes across generations accurately", () => {
+  it("summarizes across groups accurately", () => {
     const summary = calculateEventTableSummary([12, 0, 10, 4, 0], 10);
     expect(summary).toEqual({
       totalHeadcount: 26,
-      respondedGenerations: 3,
-      totalGenerations: 5,
+      respondedGroups: 3,
+      totalGroups: 5,
       combinedTablesCeil: 3,
       dedicatedFullTables: 2,
       totalRemainderSeats: 6,
-      perGenerationTablesCeil: 4,
+      perGroupTablesCeil: 4,
       estimatedTables: 3,
     });
   });
@@ -80,43 +81,55 @@ describe("LINE message formatters", () => {
     venue: "หอประชุมใหญ่สมาคมศิษย์เก่า",
     seats_per_table: 10,
     staff_contact: "081-234-5678 (คุณนิด)",
+    group_unit_label: "รุ่น",
   };
 
   it("formats Template 1 (Announcement)", () => {
     const msg = formatAnnouncementMessage(sampleEvent, "https://nabtoh.example.com/");
     expect(msg).toContain("งานคืนสู่เหย้า 2569");
+    expect(msg).toContain("แจ้งยอดรุ่นของท่านได้เลย");
     expect(msg).toContain("https://nabtoh.example.com/e/reunion-2026");
     expect(msg).toContain("081-234-5678 (คุณนิด)");
   });
 
-  it("formats Template 2 (Follow-up with ?gen=XX)", () => {
-    const msg = formatFollowUpMessage(sampleEvent, 15, "https://nabtoh.example.com", "สมชาย");
+  it("formats Template 2 (Follow-up with ?group=<code>)", () => {
+    const msg = formatFollowUpMessage(
+      sampleEvent,
+      { code: "15", label: "รุ่น 15", rep_name: "สมชาย" },
+      "https://nabtoh.example.com"
+    );
     expect(msg).toContain("รุ่น 15");
     expect(msg).toContain("คุณสมชาย");
-    expect(msg).toContain("https://nabtoh.example.com/e/reunion-2026?gen=15");
+    expect(msg).toContain("https://nabtoh.example.com/e/reunion-2026?group=15");
   });
 
-  it("formats Template 3 (Real-time Summary) listing only active generations", () => {
+  it("formats Template 3 (Real-time Summary) using custom group_unit_label", () => {
+    const companyEvent = {
+      ...sampleEvent,
+      slug: "party-2026",
+      title: "งานเลี้ยงปีใหม่บริษัท",
+      group_unit_label: "แผนก",
+    };
     const msg = formatSummaryMessage(
-      sampleEvent,
+      companyEvent,
       [
-        { generation_id: 1, label: "รุ่น 1", current_headcount: 0 },
-        { generation_id: 15, label: "รุ่น 15", current_headcount: 12 },
-        { generation_id: 20, label: "รุ่น 20", current_headcount: 10 },
+        { code: "fin", label: "การเงิน", sort_order: 3, current_headcount: 0 },
+        { code: "eng", label: "วิศวกรรม", sort_order: 1, current_headcount: 12 },
+        { code: "sales", label: "ฝ่ายขาย", sort_order: 2, current_headcount: 10 },
       ],
       "https://nabtoh.example.com",
       new Date("2026-11-01T10:30:00Z")
     );
     expect(msg).toContain("22 คน");
-    expect(msg).toContain("2 / 3 รุ่น");
-    expect(msg).toContain("รุ่น 15: 12 คน (1 โต๊ะ + เศษ 2)");
-    expect(msg).toContain("รุ่น 20: 10 คน (1 โต๊ะ)");
-    expect(msg).not.toContain("รุ่น 1:");
+    expect(msg).toContain("2 / 3 แผนก");
+    expect(msg).toContain("วิศวกรรม: 12 คน (1 โต๊ะ + เศษ 2)");
+    expect(msg).toContain("ฝ่ายขาย: 10 คน (1 โต๊ะ)");
+    expect(msg).not.toContain("การเงิน:");
   });
 });
 
 describe("Zod schemas", () => {
-  it("validates createEventSchema with only required fields", () => {
+  it("validates createEventSchema with defaults and group_unit_label", () => {
     const parsed = createEventSchema.parse({
       title: "คืนสู่เหย้า 2569",
       event_date: "2026-11-14T18:00",
@@ -124,19 +137,26 @@ describe("Zod schemas", () => {
       slug: "",
       seats_per_table: "",
       staff_contact: "",
+      group_unit_label: "แผนก",
       description: "แต่งกายชุดสุภาพ",
     });
     expect(parsed.seats_per_table).toBe(10);
     expect(parsed.slug).toBeUndefined();
     expect(parsed.staff_contact).toBeNull();
+    expect(parsed.group_unit_label).toBe("แผนก");
     expect(parsed.description).toBe("แต่งกายชุดสุภาพ");
     expect(parsed.status).toBe("open");
+  });
+
+  it("normalizes group codes cleanly", () => {
+    expect(normalizeGroupCode("  VIP & อาจารย์  ")).toBe("vip-อาจารย์");
+    expect(normalizeGroupCode("รุ่น 15")).toBe("รุ่น-15");
   });
 
   it("rejects negative headcount", () => {
     const res = submitHeadcountSchema.safeParse({
       eventId: "11111111-1111-4111-8111-111111111111",
-      generationId: 15,
+      eventGroupId: "22222222-2222-4222-8222-222222222222",
       actionType: "add",
       amount: -3,
     });

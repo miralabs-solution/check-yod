@@ -30,10 +30,10 @@ export default async function HomePage() {
         <div className="mb-8 rounded-3xl bg-gradient-to-br from-emerald-700 to-teal-800 p-7 text-white shadow-md">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-sm font-medium">
             <Users className="h-4 w-4" />
-            ระบบนับโต๊ะสมาคมศิษย์เก่า
+            ระบบนับโต๊ะ &amp; จัดเตรียมที่นั่ง
           </div>
           <h1 className="mt-4 text-3xl font-bold leading-snug">
-            แจ้งยอดจำนวนคนแต่ละรุ่น
+            แจ้งยอดจำนวนคนแต่ละกลุ่ม
             <br />
             ง่าย เร็ว ไม่ต้องล็อกอิน
           </h1>
@@ -53,7 +53,7 @@ export default async function HomePage() {
                 ยังไม่มีงานที่เปิดรับยอดในขณะนี้
               </p>
               <p className="mt-1 text-base">
-                กรุณาเปิดลิงก์จากกลุ่ม LINE ของสมาคม หรือติดต่อเจ้าหน้าที่
+                กรุณาเปิดลิงก์จากกลุ่ม LINE ของงาน หรือติดต่อเจ้าหน้าที่
               </p>
             </div>
           ) : (

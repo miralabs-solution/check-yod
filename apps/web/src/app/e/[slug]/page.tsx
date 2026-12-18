@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { formatEventDate } from "@nab-toh/core";
 import { getAdminDb } from "@/lib/supabase/admin";
-import { PublicEventForm, type PublicGenerationInfo } from "./PublicEventForm";
+import { PublicEventForm, type PublicGroupInfo } from "./PublicEventForm";
 
 export const dynamic = "force-dynamic";
 
@@ -30,8 +30,9 @@ export async function generateMetadata({
     };
   }
 
+  const unit = event.group_unit_label?.trim() || "กลุ่ม";
   const title = `แจ้งยอดร่วมงาน: ${event.title}`;
-  const description = `📅 ${formatEventDate(event.event_date)} | 📍 ${event.venue} — กดเพื่อแจ้งจำนวนคนของรุ่นท่านได้ทันที ไม่ต้องล็อกอิน`;
+  const description = `📅 ${formatEventDate(event.event_date)} | 📍 ${event.venue} — กดเพื่อแจ้งจำนวนคนของ${unit}ท่านได้ทันที ไม่ต้องล็อกอิน`;
 
   return {
     title,
@@ -55,10 +56,10 @@ export default async function PublicEventPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ gen?: string }>;
+  searchParams: Promise<{ group?: string; gen?: string }>;
 }) {
   const { slug } = await params;
-  const { gen } = await searchParams;
+  const { group, gen } = await searchParams;
 
   const event = await getEventBySlug(slug);
   if (!event) {
@@ -67,28 +68,33 @@ export default async function PublicEventPage({
 
   const db = getAdminDb();
   const { data: summaries } = await db
-    .from("v_event_generation_summary")
-    .select("generation_id, label, current_headcount, latest_reporter_name")
+    .from("v_event_group_summary")
+    .select("event_group_id, code, label, current_headcount, latest_reporter_name")
     .eq("event_id", event.id)
-    .order("generation_id", { ascending: true });
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true })
+    .order("label", { ascending: true });
 
-  const generations: PublicGenerationInfo[] = (summaries ?? []).map((row) => ({
-    generation_id: row.generation_id,
+  const groups: PublicGroupInfo[] = (summaries ?? []).map((row) => ({
+    id: row.event_group_id,
+    code: row.code,
     label: row.label,
     current_headcount: row.current_headcount,
     latest_reporter_name: row.latest_reporter_name,
   }));
 
-  const parsedGen = gen ? Number(gen) : NaN;
-  const initialGenId =
-    Number.isInteger(parsedGen) && parsedGen > 0 ? parsedGen : null;
+  // Support ?group=<code> and legacy ?gen=<number>
+  const rawCode = (group ?? gen ?? "").trim().toLowerCase();
+  const matchedGroup = rawCode
+    ? groups.find((g) => g.code.toLowerCase() === rawCode) ?? null
+    : null;
 
   return (
     <main className="min-h-screen bg-slate-50 pb-12">
       <PublicEventForm
         event={event}
-        generations={generations}
-        initialGenId={initialGenId}
+        groups={groups}
+        initialGroupId={matchedGroup?.id ?? null}
       />
     </main>
   );

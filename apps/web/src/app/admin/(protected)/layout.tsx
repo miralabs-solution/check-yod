@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, LogOut, Users, ShieldCheck } from "lucide-react";
+import { CalendarDays, Layers, LogOut, Users, ShieldCheck } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import { signOutAdminAction } from "../login/actions";
 
@@ -32,6 +32,13 @@ export default async function ProtectedAdminLayout({
               >
                 <CalendarDays className="h-4 w-4" />
                 จัดการงาน
+              </Link>
+              <Link
+                href="/admin/groups"
+                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
+              >
+                <Layers className="h-4 w-4" />
+                ชุดกลุ่มกลาง
               </Link>
               <Link
                 href="/admin/staff"
@@ -69,6 +76,31 @@ export default async function ProtectedAdminLayout({
             </form>
           </div>
         </div>
+
+        {/* Compact mobile nav */}
+        <nav className="flex items-center gap-1 overflow-x-auto border-t border-slate-100 px-4 py-1.5 sm:hidden">
+          <Link
+            href="/admin/events"
+            className="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+          >
+            <CalendarDays className="h-3.5 w-3.5" />
+            จัดการงาน
+          </Link>
+          <Link
+            href="/admin/groups"
+            className="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+          >
+            <Layers className="h-3.5 w-3.5" />
+            ชุดกลุ่มกลาง
+          </Link>
+          <Link
+            href="/admin/staff"
+            className="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+          >
+            <ShieldCheck className="h-3.5 w-3.5" />
+            สิทธิ์เจ้าหน้าที่
+          </Link>
+        </nav>
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">{children}</main>

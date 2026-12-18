@@ -9,20 +9,33 @@ export interface EventMessageInfo {
   venue: string;
   seats_per_table: number;
   staff_contact?: string | null;
+  group_unit_label?: string | null;
 }
 
-export interface GenerationSummaryForMessage {
-  generation_id: number;
+export interface GroupSummaryForMessage {
+  code: string;
   label: string;
+  sort_order: number;
   current_headcount: number;
   latest_note?: string | null;
 }
 
-function buildEventUrl(baseUrl: string, slug: string, generationId?: number): string {
+export interface GroupFollowUpTarget {
+  code: string;
+  label: string;
+  rep_name?: string | null;
+}
+
+function getUnitLabel(event: EventMessageInfo): string {
+  const unit = event.group_unit_label?.trim();
+  return unit && unit.length > 0 ? unit : "กลุ่ม";
+}
+
+function buildEventUrl(baseUrl: string, slug: string, groupCode?: string): string {
   const normalizedBase = baseUrl.replace(/\/+$/, "");
   const path = `${normalizedBase}/e/${encodeURIComponent(slug)}`;
-  if (generationId !== undefined) {
-    return `${path}?gen=${generationId}`;
+  if (groupCode) {
+    return `${path}?group=${encodeURIComponent(groupCode)}`;
   }
   return path;
 }
@@ -51,6 +64,7 @@ export function formatAnnouncementMessage(
 ): string {
   const url = buildEventUrl(baseUrl, event.slug);
   const displayDate = formatEventDate(event.event_date);
+  const unit = getUnitLabel(event);
 
   const lines = [
     `📢 ขอเชิญร่วมแจ้งยอดจำนวนผู้เข้าร่วมงาน`,
@@ -67,14 +81,14 @@ export function formatAnnouncementMessage(
   lines.push(
     ``,
     `เพื่อความสะดวกในการจัดเตรียมโต๊ะ ไม่ต้องคัดลอกข้อความต่อท้ายในกลุ่มแล้วครับ`,
-    `สามารถกดลิงก์ด้านล่างเพื่อแจ้งยอดรุ่นของท่านได้เลย (ไม่ต้องสมัครสมาชิก/ไม่ต้องใส่รหัสผ่าน):`,
+    `สามารถกดลิงก์ด้านล่างเพื่อแจ้งยอด${unit}ของท่านได้เลย (ไม่ต้องสมัครสมาชิก/ไม่ต้องใส่รหัสผ่าน):`,
     `👉 ${url}`
   );
 
   if (event.staff_contact) {
     lines.push(
       ``,
-      `หากรุ่นพี่ท่านใดไม่สะดวกกดลิงก์ สามารถโทรหรือทักแจ้งเจ้าหน้าที่ได้โดยตรงที่:`,
+      `หากท่านใดไม่สะดวกกดลิงก์ สามารถโทรหรือทักแจ้งเจ้าหน้าที่ได้โดยตรงที่:`,
       `☎️ ${event.staff_contact}`
     );
   }
@@ -83,26 +97,26 @@ export function formatAnnouncementMessage(
 }
 
 /**
- * Template 2: ทักตามตัวแทนรุ่น (Follow-up with ?gen=XX)
+ * Template 2: ทักตามตัวแทนกลุ่ม (Follow-up with ?group=<code>)
  */
 export function formatFollowUpMessage(
   event: EventMessageInfo,
-  generationId: number,
-  baseUrl: string,
-  repName?: string | null
+  group: GroupFollowUpTarget,
+  baseUrl: string
 ): string {
-  const url = buildEventUrl(baseUrl, event.slug, generationId);
+  const url = buildEventUrl(baseUrl, event.slug, group.code);
   const displayDate = formatEventDate(event.event_date);
-  const greeting = repName
-    ? `สวัสดีครับคุณ${repName} (ตัวแทนรุ่น ${generationId})`
-    : `สวัสดีครับ ตัวแทนรุ่น ${generationId}`;
+  const unit = getUnitLabel(event);
+  const greeting = group.rep_name
+    ? `สวัสดีครับคุณ${group.rep_name} (ตัวแทน${group.label})`
+    : `สวัสดีครับ ตัวแทน${group.label}`;
 
   const lines = [
     `${greeting} 🙏`,
     `ขออนุญาตสอบถามยอดผู้เข้าร่วมงาน "${event.title}"`,
     `📅 ${displayDate} | 📍 ${event.venue}`,
     ``,
-    `รบกวนกดลิงก์ด้านล่างเพื่อแจ้งยอดของรุ่น ${generationId} ได้เลยครับ (ล็อกรุ่นไว้ให้แล้ว กรอกแค่ตัวเลขได้เลย):`,
+    `รบกวนกดลิงก์ด้านล่างเพื่อแจ้งยอดของ ${group.label} ได้เลยครับ (ล็อก${unit}ไว้ให้แล้ว กรอกแค่ตัวเลขได้เลย):`,
     `👉 ${url}`,
     ``,
     `หรือแจ้งจำนวนกลับมาทางแชทนี้ได้เลยครับ เดี๋ยวเจ้าหน้าที่บันทึกให้ครับ`,
@@ -120,12 +134,15 @@ export function formatFollowUpMessage(
  */
 export function formatSummaryMessage(
   event: EventMessageInfo,
-  generationSummaries: GenerationSummaryForMessage[],
+  groupSummaries: GroupSummaryForMessage[],
   baseUrl: string,
   updatedAt: Date | string = new Date()
 ): string {
   const url = buildEventUrl(baseUrl, event.slug);
-  const sorted = [...generationSummaries].sort((a, b) => a.generation_id - b.generation_id);
+  const unit = getUnitLabel(event);
+  const sorted = [...groupSummaries].sort(
+    (a, b) => a.sort_order - b.sort_order || a.label.localeCompare(b.label, "th")
+  );
   const active = sorted.filter((g) => g.current_headcount > 0);
   const summary = calculateEventTableSummary(
     sorted.map((g) => g.current_headcount),
@@ -138,19 +155,19 @@ export function formatSummaryMessage(
     `👥 รวมทั้งหมด: ${summary.totalHeadcount.toLocaleString("th-TH")} คน`,
     `🪑 ประมาณการโต๊ะ (${event.seats_per_table} คน/โต๊ะ): ${summary.dedicatedFullTables} โต๊ะเต็ม` +
       (summary.totalRemainderSeats > 0
-        ? ` + เศษรวม ${summary.totalRemainderSeats} คน (ประมาณ ${summary.combinedTablesCeil}–${summary.perGenerationTablesCeil} โต๊ะ)`
+        ? ` + เศษรวม ${summary.totalRemainderSeats} คน (ประมาณ ${summary.combinedTablesCeil}–${summary.perGroupTablesCeil} โต๊ะ)`
         : ` (${summary.combinedTablesCeil} โต๊ะ)`),
-    `📌 แจ้งยอดแล้ว: ${summary.respondedGenerations} / ${summary.totalGenerations} รุ่น`,
+    `📌 แจ้งยอดแล้ว: ${summary.respondedGroups} / ${summary.totalGroups} ${unit}`,
     ``,
   ];
 
   if (active.length === 0) {
-    lines.push(`ยังไม่มีรุ่นใดแจ้งยอดเข้ามาครับ`);
+    lines.push(`ยังไม่มี${unit}ใดแจ้งยอดเข้ามาครับ`);
   } else {
-    lines.push(`รายละเอียดรุ่นที่แจ้งยอดแล้ว:`);
-    for (const gen of active) {
-      const calc = calculateTables(gen.current_headcount, event.seats_per_table);
-      lines.push(`• ${gen.label}: ${gen.current_headcount} คน (${calc.displayText})`);
+    lines.push(`รายละเอียด${unit}ที่แจ้งยอดแล้ว:`);
+    for (const grp of active) {
+      const calc = calculateTables(grp.current_headcount, event.seats_per_table);
+      lines.push(`• ${grp.label}: ${grp.current_headcount} คน (${calc.displayText})`);
     }
   }
 

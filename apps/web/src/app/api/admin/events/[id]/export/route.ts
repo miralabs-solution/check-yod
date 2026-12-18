@@ -26,10 +26,12 @@ export async function GET(
   const [eventRes, summariesRes] = await Promise.all([
     db.from("events").select("*").eq("id", id).maybeSingle(),
     db
-      .from("v_event_generation_summary")
+      .from("v_event_group_summary")
       .select("*")
       .eq("event_id", id)
-      .order("generation_id", { ascending: true }),
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true })
+      .order("label", { ascending: true }),
   ]);
 
   if (!eventRes.data) {
@@ -37,19 +39,20 @@ export async function GET(
   }
 
   const event = eventRes.data;
+  const unit = event.group_unit_label?.trim() || "กลุ่ม";
   const rows = summariesRes.data ?? [];
 
   const header = [
-    "เลขรุ่น",
-    "ชื่อรุ่น",
+    `รหัส${unit}`,
+    `ชื่อ${unit}`,
     "จำนวนคน",
     "โต๊ะเต็ม",
     "เศษที่นั่ง",
     "สรุปโต๊ะ",
     "หมายเหตุล่าสุด",
     "ผู้แจ้งล่าสุด",
-    "ตัวแทนรุ่น",
-    "ติดต่อตัวแทนรุ่น",
+    `ตัวแทน${unit}`,
+    `ติดต่อตัวแทน${unit}`,
   ];
 
   const lines = [header.map(escapeCsvCell).join(",")];
@@ -58,7 +61,7 @@ export async function GET(
     const calc = calculateTables(r.current_headcount, event.seats_per_table);
     lines.push(
       [
-        r.generation_id,
+        r.code,
         r.label,
         r.current_headcount,
         calc.fullTables,

@@ -15,6 +15,7 @@ import {
   Phone,
   Link2,
   FileText,
+  Layers,
 } from "lucide-react";
 import { formatEventDate } from "@nab-toh/core";
 import type { EventRow } from "@nab-toh/db";
@@ -46,13 +47,30 @@ import {
   updateEventAction,
 } from "../actions";
 
+export interface TemplateOption {
+  id: string;
+  name: string;
+  unit_label: string;
+  itemCount: number;
+}
+
+const UNIT_PRESETS = ["รุ่น", "แผนก", "สาย", "กลุ่ม", "โซน"];
+
 interface EventFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   editingEvent: EventRow | null;
+  templates: TemplateOption[];
 }
 
-function EventFormDialog({ open, onOpenChange, editingEvent }: EventFormDialogProps) {
+function EventFormDialog({
+  open,
+  onOpenChange,
+  editingEvent,
+  templates,
+}: EventFormDialogProps) {
+  const defaultTemplate = templates[0] ?? null;
+
   const [title, setTitle] = useState(editingEvent?.title ?? "");
   const [venue, setVenue] = useState(editingEvent?.venue ?? "");
   const [eventDate, setEventDate] = useState(editingEvent?.event_date ?? "");
@@ -62,8 +80,27 @@ function EventFormDialog({ open, onOpenChange, editingEvent }: EventFormDialogPr
   );
   const [slug, setSlug] = useState(editingEvent?.slug ?? "");
   const [staffContact, setStaffContact] = useState(editingEvent?.staff_contact ?? "");
+
+  // Group configuration
+  const [groupSourceMode, setGroupSourceMode] = useState<"template" | "custom">(
+    defaultTemplate ? "template" : "custom"
+  );
+  const [templateId, setTemplateId] = useState(defaultTemplate?.id ?? "");
+  const [groupUnitLabel, setGroupUnitLabel] = useState(
+    editingEvent?.group_unit_label ?? defaultTemplate?.unit_label ?? "กลุ่ม"
+  );
+  const [customGroupsText, setCustomGroupsText] = useState("");
+
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  function handleTemplateChange(nextId: string) {
+    setTemplateId(nextId);
+    const tpl = templates.find((t) => t.id === nextId);
+    if (tpl) {
+      setGroupUnitLabel(tpl.unit_label);
+    }
+  }
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -82,9 +119,24 @@ function EventFormDialog({ open, onOpenChange, editingEvent }: EventFormDialogPr
       return;
     }
 
+    if (!editingEvent && groupSourceMode === "custom") {
+      const lines = customGroupsText
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+      if (lines.length === 0) {
+        setError("กรุณาระบุรายชื่อกลุ่มอย่างน้อย 1 บรรทัด หรือเลือกใช้ชุดกลุ่มกลาง");
+        return;
+      }
+    }
+
     const formData = new FormData();
     if (editingEvent) {
       formData.set("id", editingEvent.id);
+    } else {
+      formData.set("group_source_mode", groupSourceMode);
+      formData.set("template_id", templateId);
+      formData.set("custom_groups_text", customGroupsText);
     }
     formData.set("title", title.trim());
     formData.set("event_date", eventDate.trim());
@@ -93,6 +145,7 @@ function EventFormDialog({ open, onOpenChange, editingEvent }: EventFormDialogPr
     formData.set("seats_per_table", seatsPerTable.trim());
     formData.set("slug", slug.trim().toLowerCase());
     formData.set("staff_contact", staffContact.trim());
+    formData.set("group_unit_label", groupUnitLabel.trim() || "กลุ่ม");
 
     startTransition(async () => {
       const res = editingEvent
@@ -109,7 +162,7 @@ function EventFormDialog({ open, onOpenChange, editingEvent }: EventFormDialogPr
       toast.success(
         editingEvent
           ? "บันทึกการแก้ไขงานเรียบร้อยแล้ว"
-          : "สร้างงานใหม่และเปิดรับยอดเรียบร้อยแล้ว"
+          : "สร้างงานใหม่และคัดลอกชุดกลุ่มเรียบร้อยแล้ว"
       );
       onOpenChange(false);
     });
@@ -117,13 +170,13 @@ function EventFormDialog({ open, onOpenChange, editingEvent }: EventFormDialogPr
 
   return (
     <Dialog open={open} onOpenChange={(next) => !isPending && onOpenChange(next)}>
-      <DialogContent className="sm:max-w-xl">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>
             {editingEvent ? "แก้ไขข้อมูลงาน" : "สร้างงานใหม่"}
           </DialogTitle>
           <DialogDescription>
-            กรอกข้อมูลหลักที่มีเครื่องหมาย <span className="font-semibold text-red-500">*</span> ส่วนข้อมูลเพิ่มเติมสามารถปล่อยว่างหรือมาแก้ไขทีหลังได้
+            กรอกข้อมูลหลักที่มีเครื่องหมาย <span className="font-semibold text-red-500">*</span> และเลือกชุดกลุ่มสำหรับงานนี้
           </DialogDescription>
         </DialogHeader>
 
@@ -146,7 +199,7 @@ function EventFormDialog({ open, onOpenChange, editingEvent }: EventFormDialogPr
                 disabled={isPending}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="เช่น งานคืนสู่เหย้าสมาคมศิษย์เก่า 2569"
+                placeholder="เช่น งานคืนสู่เหย้า 2569 หรือ งานเลี้ยงปีใหม่บริษัท"
               />
             </div>
 
@@ -173,8 +226,121 @@ function EventFormDialog({ open, onOpenChange, editingEvent }: EventFormDialogPr
                   disabled={isPending}
                   value={venue}
                   onChange={(e) => setVenue(e.target.value)}
-                  placeholder="เช่น หอประชุมใหญ่สมาคมศิษย์เก่า"
+                  placeholder="เช่น หอประชุมใหญ่ หรือ ห้องบอลรูมโรงแรม"
                 />
+              </div>
+            </div>
+          </div>
+
+          {/* Group Configuration Section */}
+          <div className="space-y-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="flex items-center gap-1.5 text-sm font-bold text-emerald-900">
+                <Layers className="h-4 w-4 text-emerald-600" />
+                ตั้งค่ากลุ่มสำหรับงานนี้
+              </p>
+              {!editingEvent && (
+                <span className="text-xs text-slate-500">ปรับเพิ่ม/ซ่อนในแดชบอร์ดทีหลังได้</span>
+              )}
+            </div>
+
+            {!editingEvent && (
+              <>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    disabled={isPending || templates.length === 0}
+                    onClick={() => setGroupSourceMode("template")}
+                    className={`rounded-xl border p-2.5 text-left text-xs transition ${
+                      groupSourceMode === "template"
+                        ? "border-emerald-600 bg-white font-semibold text-emerald-900 shadow-xs"
+                        : "border-slate-200 bg-white/60 text-slate-600 hover:bg-white disabled:opacity-50"
+                    }`}
+                  >
+                    <div className="font-bold">ใช้ชุดกลุ่มกลาง</div>
+                    <div className="mt-0.5 text-[11px] text-slate-500">
+                      คัดลอกจาก Template ที่ตั้งไว้
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={() => setGroupSourceMode("custom")}
+                    className={`rounded-xl border p-2.5 text-left text-xs transition ${
+                      groupSourceMode === "custom"
+                        ? "border-emerald-600 bg-white font-semibold text-emerald-900 shadow-xs"
+                        : "border-slate-200 bg-white/60 text-slate-600 hover:bg-white"
+                    }`}
+                  >
+                    <div className="font-bold">กำหนดกลุ่มเองทันที</div>
+                    <div className="mt-0.5 text-[11px] text-slate-500">
+                      พิมพ์รายชื่อกลุ่มเฉพาะงานนี้
+                    </div>
+                  </button>
+                </div>
+
+                {groupSourceMode === "template" && templates.length > 0 ? (
+                  <div className="space-y-1.5">
+                    <Label htmlFor="event-template">เลือกชุดกลุ่มกลาง</Label>
+                    <select
+                      id="event-template"
+                      disabled={isPending}
+                      value={templateId}
+                      onChange={(e) => handleTemplateChange(e.target.value)}
+                      className="flex h-10 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-600"
+                    >
+                      {templates.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name} ({t.itemCount} {t.unit_label})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ) : (
+                  <div className="space-y-1.5">
+                    <Label htmlFor="event-custom-groups">
+                      รายชื่อกลุ่ม (พิมพ์บรรทัดละ 1 กลุ่ม)
+                    </Label>
+                    <Textarea
+                      id="event-custom-groups"
+                      disabled={isPending}
+                      value={customGroupsText}
+                      onChange={(e) => setCustomGroupsText(e.target.value)}
+                      rows={4}
+                      className="bg-white"
+                      placeholder={"ฝ่ายขาย (Sales)\nวิศวกรรม (Engineering)\nการตลาด (Marketing)\nแขก VIP"}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+
+            <div className="space-y-1.5">
+              <Label htmlFor="event-unit-label">คำเรียกหน่วยกลุ่ม (แสดงในฟอร์มและ LINE)</Label>
+              <div className="flex flex-wrap items-center gap-2">
+                <Input
+                  id="event-unit-label"
+                  disabled={isPending}
+                  value={groupUnitLabel}
+                  onChange={(e) => setGroupUnitLabel(e.target.value)}
+                  placeholder="เช่น รุ่น, แผนก, กลุ่ม"
+                  className="w-36 bg-white font-semibold"
+                />
+                {UNIT_PRESETS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setGroupUnitLabel(preset)}
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                      groupUnitLabel === preset
+                        ? "border-emerald-600 bg-emerald-600 text-white"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                ))}
               </div>
             </div>
           </div>
@@ -193,7 +359,7 @@ function EventFormDialog({ open, onOpenChange, editingEvent }: EventFormDialogPr
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={3}
-                placeholder="เช่น กำหนดการ การแต่งกาย ที่จอดรถ หรือหมายเหตุเพิ่มเติมสำหรับศิษย์เก่า"
+                placeholder="เช่น กำหนดการ การแต่งกาย ที่จอดรถ หรือหมายเหตุเพิ่มเติม"
               />
             </div>
 
@@ -232,7 +398,7 @@ function EventFormDialog({ open, onOpenChange, editingEvent }: EventFormDialogPr
                 disabled={isPending}
                 value={staffContact}
                 onChange={(e) => setStaffContact(e.target.value)}
-                placeholder="เช่น 081-234-5678 (คุณนิด) หรือ LINE: @alumni"
+                placeholder="เช่น 081-234-5678 (คุณนิด) หรือ LINE: @event"
               />
             </div>
           </div>
@@ -261,7 +427,13 @@ function EventFormDialog({ open, onOpenChange, editingEvent }: EventFormDialogPr
   );
 }
 
-export function EventsManager({ events }: { events: EventRow[] }) {
+export function EventsManager({
+  events,
+  templates,
+}: {
+  events: EventRow[];
+  templates: TemplateOption[];
+}) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<EventRow | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
@@ -299,16 +471,24 @@ export function EventsManager({ events }: { events: EventRow[] }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">จัดการงานสมาคม</h1>
+          <h1 className="text-2xl font-bold text-slate-900">จัดการงาน</h1>
           <p className="mt-1 text-sm text-slate-600">
-            สร้างงานใหม่ เปิด/ปิดรับยอดออนไลน์ หรือเข้าไปดูแดชบอร์ดสรุปโต๊ะของแต่ละงาน
+            สร้างงานใหม่พร้อมชุดกลุ่ม เปิด/ปิดรับยอดออนไลน์ หรือเข้าไปดูแดชบอร์ดสรุปโต๊ะของแต่ละงาน
           </p>
         </div>
 
-        <Button onClick={openCreateDialog}>
-          <Plus className="h-4 w-4" />
-          สร้างงานใหม่
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button asChild variant="outline">
+            <Link href="/admin/groups">
+              <Layers className="h-4 w-4" />
+              จัดการชุดกลุ่มกลาง
+            </Link>
+          </Button>
+          <Button onClick={openCreateDialog}>
+            <Plus className="h-4 w-4" />
+            สร้างงานใหม่
+          </Button>
+        </div>
       </div>
 
       {/* Key resets form state cleanly whenever switching between create / edit */}
@@ -317,6 +497,7 @@ export function EventsManager({ events }: { events: EventRow[] }) {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         editingEvent={editingEvent}
+        templates={templates}
       />
 
       {events.length === 0 ? (
@@ -329,7 +510,7 @@ export function EventsManager({ events }: { events: EventRow[] }) {
               ยังไม่มีงานในระบบ
             </h2>
             <p className="mt-1 max-w-sm text-sm text-slate-500">
-              เริ่มสร้างงานแรกของสมาคมเพื่อรับแจ้งยอดแต่ละรุ่นและคำนวณโต๊ะอัตโนมัติ
+              เริ่มสร้างงานแรกเพื่อรับแจ้งยอดแต่ละกลุ่มและคำนวณโต๊ะอัตโนมัติ
             </p>
             <Button onClick={openCreateDialog} className="mt-5">
               <Plus className="h-4 w-4" />
@@ -351,9 +532,14 @@ export function EventsManager({ events }: { events: EventRow[] }) {
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <Badge variant={isOpen ? "default" : "warning"}>
-                        {isOpen ? "● เปิดรับยอด" : "● ปิดรับยอดแล้ว"}
-                      </Badge>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge variant={isOpen ? "default" : "warning"}>
+                          {isOpen ? "● เปิดรับยอด" : "● ปิดรับยอดแล้ว"}
+                        </Badge>
+                        <Badge variant="secondary">
+                          หน่วย: {event.group_unit_label || "กลุ่ม"}
+                        </Badge>
+                      </div>
                       <CardTitle className="mt-2.5 truncate">{event.title}</CardTitle>
                       <CardDescription className="mt-1 flex items-center gap-1 font-mono text-xs">
                         <Link2 className="h-3.5 w-3.5 shrink-0" />

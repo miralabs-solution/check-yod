@@ -9,13 +9,13 @@ export interface PublicHeadcountResult {
   error?: string;
   resultingTotal?: number;
   delta?: number;
-  generationId?: number;
+  eventGroupId?: string;
 }
 
 export async function submitPublicHeadcountAction(input: {
   eventId: string;
   eventSlug: string;
-  generationId: number;
+  eventGroupId: string;
   actionType: "add" | "set_total";
   amount: number;
   note?: string;
@@ -24,7 +24,7 @@ export async function submitPublicHeadcountAction(input: {
 }): Promise<PublicHeadcountResult> {
   const parsed = submitHeadcountSchema.safeParse({
     eventId: input.eventId,
-    generationId: input.generationId,
+    eventGroupId: input.eventGroupId,
     actionType: input.actionType,
     amount: input.amount,
     note: input.note,
@@ -36,7 +36,9 @@ export async function submitPublicHeadcountAction(input: {
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "ข้อมูลที่กรอกไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง",
+      error:
+        parsed.error.issues[0]?.message ??
+        "ข้อมูลที่กรอกไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง",
     };
   }
 
@@ -48,9 +50,9 @@ export async function submitPublicHeadcountAction(input: {
   }
 
   const db = getAdminDb();
-  const { data, error } = await db.rpc("submit_headcount_report", {
+  const { data, error } = await db.rpc("submit_group_headcount_report", {
     p_event_id: parsed.data.eventId,
-    p_generation_id: parsed.data.generationId,
+    p_event_group_id: parsed.data.eventGroupId,
     p_action_type: parsed.data.actionType,
     p_amount: parsed.data.amount,
     p_note: parsed.data.note,
@@ -63,13 +65,16 @@ export async function submitPublicHeadcountAction(input: {
     if (error.message.includes("EVENT_CLOSED")) {
       return {
         ok: false,
-        error: "ปิดรับแจ้งยอดออนไลน์แล้ว กรุณาติดต่อเจ้าหน้าที่สมาคมโดยตรง",
+        error: "ปิดรับแจ้งยอดออนไลน์แล้ว กรุณาติดต่อเจ้าหน้าที่โดยตรง",
       };
     }
-    if (error.message.includes("GENERATION_NOT_FOUND")) {
+    if (
+      error.message.includes("GROUP_NOT_FOUND") ||
+      error.message.includes("GROUP_INACTIVE")
+    ) {
       return {
         ok: false,
-        error: "ไม่พบเลขรุ่นที่ระบุ กรุณาตรวจสอบเลขรุ่นอีกครั้ง",
+        error: "ไม่พบกลุ่มที่ระบุ หรือกลุ่มนี้ปิดรับยอดแล้ว กรุณาเลือกกลุ่มใหม่",
       };
     }
     return {
@@ -85,7 +90,7 @@ export async function submitPublicHeadcountAction(input: {
     ok: true,
     resultingTotal: data.resulting_total,
     delta: data.delta,
-    generationId: data.generation_id,
+    eventGroupId: data.event_group_id,
   };
 }
 

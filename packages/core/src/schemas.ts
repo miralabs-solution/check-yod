@@ -22,6 +22,27 @@ export const eventSlugSchema = z
   .max(80, "Slug ยาวเกินไป")
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug ใช้ได้เฉพาะตัวพิมพ์เล็ก ตัวเลข และขีดกลาง (-)");
 
+export const groupCodeSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(1, "รหัสกลุ่มต้องมีอย่างน้อย 1 ตัวอักษร")
+  .max(60, "รหัสกลุ่มยาวเกินไป")
+  .regex(
+    /^[a-z0-9ก-๙]+(?:-[a-z0-9ก-๙]+)*$/,
+    "รหัสกลุ่มใช้ได้เฉพาะตัวอักษร ตัวเลข และขีดกลาง (-)"
+  );
+
+export function normalizeGroupCode(raw: string, fallback = "group"): string {
+  const cleaned = raw
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9ก-๙]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 50);
+  return cleaned.length > 0 ? cleaned : fallback;
+}
+
 export const createEventSchema = z.object({
   title: z.string().trim().min(1, "กรุณาระบุชื่องาน").max(200),
   description: z
@@ -57,6 +78,12 @@ export const createEventSchema = z.object({
     .optional()
     .nullable()
     .transform((v) => (v && v.length > 0 ? v : null)),
+  group_unit_label: z
+    .preprocess(
+      (v) => (typeof v === "string" && v.trim().length === 0 ? "กลุ่ม" : v),
+      z.string().trim().min(1, "กรุณาระบุคำเรียกหน่วยกลุ่ม").max(30, "คำเรียกหน่วยยาวเกินไป")
+    )
+    .default("กลุ่ม"),
   status: eventStatusSchema.default("open"),
 });
 
@@ -70,11 +97,7 @@ export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 
 export const submitHeadcountSchema = z.object({
   eventId: z.string().uuid("ไม่พบรหัสงาน"),
-  generationId: z.coerce
-    .number()
-    .int("เลขรุ่นต้องเป็นจำนวนเต็ม")
-    .min(1, "เลขรุ่นต้องตั้งแต่ 1 ขึ้นไป")
-    .max(200, "เลขรุ่นไม่ถูกต้อง"),
+  eventGroupId: z.string().uuid("ไม่พบรหัสกลุ่ม"),
   actionType: z.enum(["add", "set_total"]),
   amount: z.coerce
     .number()
@@ -117,9 +140,38 @@ export const submitFeedbackSchema = z.object({
 
 export type SubmitFeedbackInput = z.infer<typeof submitFeedbackSchema>;
 
-export const updateGenerationRepSchema = z.object({
-  id: z.coerce.number().int().min(1).max(200),
-  label: z.string().trim().min(1).max(60).optional(),
+// Group Template Schemas
+export const createGroupTemplateSchema = z.object({
+  name: z.string().trim().min(1, "กรุณาระบุชื่อชุดกลุ่ม").max(120),
+  unit_label: z
+    .preprocess(
+      (v) => (typeof v === "string" && v.trim().length === 0 ? "กลุ่ม" : v),
+      z.string().trim().min(1).max(30)
+    )
+    .default("กลุ่ม"),
+  description: z
+    .string()
+    .trim()
+    .max(500)
+    .optional()
+    .nullable()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+});
+
+export type CreateGroupTemplateInput = z.infer<typeof createGroupTemplateSchema>;
+
+export const updateGroupTemplateSchema = createGroupTemplateSchema.partial().extend({
+  id: z.string().uuid(),
+});
+
+export const createGroupTemplateItemSchema = z.object({
+  templateId: z.string().uuid(),
+  label: z.string().trim().min(1, "กรุณาระบุชื่อกลุ่ม").max(80),
+  code: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? normalizeGroupCode(v) : undefined)),
   rep_name: z
     .string()
     .trim()
@@ -136,7 +188,58 @@ export const updateGenerationRepSchema = z.object({
     .transform((v) => (v && v.length > 0 ? v : null)),
 });
 
-export type UpdateGenerationRepInput = z.infer<typeof updateGenerationRepSchema>;
+export const bulkGenerateTemplateItemsSchema = z.object({
+  templateId: z.string().uuid(),
+  prefix: z.string().max(30).default("รุ่น "),
+  start: z.coerce.number().int().min(1).max(999),
+  end: z.coerce.number().int().min(1).max(999),
+});
+
+// Per-Event Group Schemas
+export const createEventGroupSchema = z.object({
+  eventId: z.string().uuid(),
+  label: z.string().trim().min(1, "กรุณาระบุชื่อกลุ่ม").max(80),
+  code: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? normalizeGroupCode(v) : undefined)),
+  rep_name: z
+    .string()
+    .trim()
+    .max(120)
+    .nullable()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+  rep_contact: z
+    .string()
+    .trim()
+    .max(120)
+    .nullable()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+});
+
+export const updateEventGroupSchema = z.object({
+  id: z.string().uuid(),
+  eventId: z.string().uuid(),
+  label: z.string().trim().min(1, "กรุณาระบุชื่อกลุ่ม").max(80).optional(),
+  rep_name: z
+    .string()
+    .trim()
+    .max(120)
+    .nullable()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+  rep_contact: z
+    .string()
+    .trim()
+    .max(120)
+    .nullable()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+  is_active: z.boolean().optional(),
+});
 
 export const adminEmailSchema = z
   .string()

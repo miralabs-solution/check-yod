@@ -49,16 +49,16 @@ export function calculateTables(
 
 export interface EventTableSummary {
   totalHeadcount: number;
-  respondedGenerations: number;
-  totalGenerations: number;
-  /** Minimum tables if all remainder seats across generations are merged together */
+  respondedGroups: number;
+  totalGroups: number;
+  /** Minimum tables if all remainder seats across groups are merged together */
   combinedTablesCeil: number;
-  /** Sum of full tables dedicated to individual generations */
+  /** Sum of full tables dedicated to individual groups */
   dedicatedFullTables: number;
-  /** Sum of remainder seats across generations */
+  /** Sum of remainder seats across groups */
   totalRemainderSeats: number;
-  /** Maximum tables if every generation with headcount > 0 gets its own rounded-up tables */
-  perGenerationTablesCeil: number;
+  /** Maximum tables if every group with headcount > 0 gets its own rounded-up tables */
+  perGroupTablesCeil: number;
   /** Suggested tables: dedicated full tables + ceil(total remainder seats / seatsPerTable) */
   estimatedTables: number;
 }
@@ -70,20 +70,20 @@ export function calculateEventTableSummary(
   const safeSeats = Number.isInteger(seatsPerTable) && seatsPerTable > 0 ? seatsPerTable : 10;
 
   let totalHeadcount = 0;
-  let respondedGenerations = 0;
+  let respondedGroups = 0;
   let dedicatedFullTables = 0;
   let totalRemainderSeats = 0;
-  let perGenerationTablesCeil = 0;
+  let perGroupTablesCeil = 0;
 
   for (const rawCount of headcounts) {
     const count = Number.isFinite(rawCount) && rawCount > 0 ? Math.floor(rawCount) : 0;
     if (count > 0) {
-      respondedGenerations += 1;
+      respondedGroups += 1;
       totalHeadcount += count;
       const calc = calculateTables(count, safeSeats);
       dedicatedFullTables += calc.fullTables;
       totalRemainderSeats += calc.remainder;
-      perGenerationTablesCeil += calc.totalTablesCeil;
+      perGroupTablesCeil += calc.totalTablesCeil;
     }
   }
 
@@ -93,12 +93,12 @@ export function calculateEventTableSummary(
 
   return {
     totalHeadcount,
-    respondedGenerations,
-    totalGenerations: headcounts.length,
+    respondedGroups,
+    totalGroups: headcounts.length,
     combinedTablesCeil,
     dedicatedFullTables,
     totalRemainderSeats,
-    perGenerationTablesCeil,
+    perGroupTablesCeil,
     estimatedTables,
   };
 }

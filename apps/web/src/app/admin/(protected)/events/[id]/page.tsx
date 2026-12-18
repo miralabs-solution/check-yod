@@ -16,10 +16,11 @@ export default async function AdminEventDashboardPage({
   const [eventRes, summariesRes, logsRes, feedbacksRes, baseUrl] = await Promise.all([
     db.from("events").select("*").eq("id", id).maybeSingle(),
     db
-      .from("v_event_generation_summary")
+      .from("v_event_group_summary")
       .select("*")
       .eq("event_id", id)
-      .order("generation_id", { ascending: true }),
+      .order("sort_order", { ascending: true })
+      .order("label", { ascending: true }),
     db
       .from("headcount_reports")
       .select("*")
