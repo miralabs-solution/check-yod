@@ -1,0 +1,77 @@
+import Link from "next/link";
+import { CalendarDays, LogOut, Users, ShieldCheck } from "lucide-react";
+import { requireAdmin } from "@/lib/auth";
+import { signOutAdminAction } from "../login/actions";
+
+export default async function ProtectedAdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const { admin } = await requireAdmin();
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-6">
+            <Link
+              href="/admin/events"
+              className="flex items-center gap-2 text-lg font-bold text-emerald-700"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-sm text-white">
+                นต
+              </span>
+              <span>นับโต๊ะ Admin</span>
+            </Link>
+
+            <nav className="hidden items-center gap-1 sm:flex">
+              <Link
+                href="/admin/events"
+                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
+              >
+                <CalendarDays className="h-4 w-4" />
+                จัดการงาน
+              </Link>
+              <Link
+                href="/admin/staff"
+                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
+              >
+                <ShieldCheck className="h-4 w-4" />
+                สิทธิ์เจ้าหน้าที่
+              </Link>
+              <Link
+                href="/"
+                target="_blank"
+                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+              >
+                <Users className="h-4 w-4" />
+                หน้าสมาชิก
+              </Link>
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="hidden text-right text-xs sm:block">
+              <p className="font-semibold text-slate-800">
+                {admin.display_name ?? admin.email}
+              </p>
+              <p className="text-slate-500">{admin.email}</p>
+            </div>
+            <form action={signOutAdminAction}>
+              <button
+                type="submit"
+                className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
+              >
+                <LogOut className="h-4 w-4" />
+                <span className="hidden sm:inline">ออกจากระบบ</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">{children}</main>
+    </div>
+  );
+}
