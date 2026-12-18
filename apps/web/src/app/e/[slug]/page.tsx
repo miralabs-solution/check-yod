@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { formatEventDate } from "@nab-toh/core";
 import { getAdminDb } from "@/lib/supabase/admin";
 import { PublicEventForm, type PublicGenerationInfo } from "./PublicEventForm";
 
@@ -30,7 +31,7 @@ export async function generateMetadata({
   }
 
   const title = `แจ้งยอดร่วมงาน: ${event.title}`;
-  const description = `📅 ${event.event_date} | 📍 ${event.venue} — กดเพื่อแจ้งจำนวนคนของรุ่นท่านได้ทันที ไม่ต้องล็อกอิน`;
+  const description = `📅 ${formatEventDate(event.event_date)} | 📍 ${event.venue} — กดเพื่อแจ้งจำนวนคนของรุ่นท่านได้ทันที ไม่ต้องล็อกอิน`;
 
   return {
     title,

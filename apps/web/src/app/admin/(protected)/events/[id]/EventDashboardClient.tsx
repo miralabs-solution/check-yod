@@ -23,6 +23,7 @@ import {
   calculateEventTableSummary,
   calculateTables,
   formatAnnouncementMessage,
+  formatEventDate,
   formatFollowUpMessage,
   formatSummaryMessage,
 } from "@nab-toh/core";
@@ -255,7 +256,7 @@ export function EventDashboardClient({
             </span>
           </div>
           <p className="mt-1 text-sm text-slate-600">
-            📅 {event.event_date} · 📍 {event.venue} · 🍽️ {event.seats_per_table} คน/โต๊ะ
+            📅 {formatEventDate(event.event_date)} · 📍 {event.venue} · 🍽️ {event.seats_per_table} คน/โต๊ะ
           </p>
         </div>
 

@@ -1,12 +1,14 @@
+import { formatEventDate } from "./event-utils";
 import { calculateEventTableSummary, calculateTables } from "./table-calc";
 
 export interface EventMessageInfo {
   slug: string;
   title: string;
+  description?: string | null;
   event_date: string;
   venue: string;
   seats_per_table: number;
-  staff_contact: string;
+  staff_contact?: string | null;
 }
 
 export interface GenerationSummaryForMessage {
@@ -48,21 +50,36 @@ export function formatAnnouncementMessage(
   baseUrl: string
 ): string {
   const url = buildEventUrl(baseUrl, event.slug);
+  const displayDate = formatEventDate(event.event_date);
 
-  return [
+  const lines = [
     `📢 ขอเชิญร่วมแจ้งยอดจำนวนผู้เข้าร่วมงาน`,
     `🎉 ${event.title}`,
-    `📅 วัน-เวลา: ${event.event_date}`,
+    `📅 วัน-เวลา: ${displayDate}`,
     `📍 สถานที่: ${event.venue}`,
     `🍽️ จัดโต๊ะละ ${event.seats_per_table} ท่าน`,
+  ];
+
+  if (event.description) {
+    lines.push(``, event.description);
+  }
+
+  lines.push(
     ``,
     `เพื่อความสะดวกในการจัดเตรียมโต๊ะ ไม่ต้องคัดลอกข้อความต่อท้ายในกลุ่มแล้วครับ`,
     `สามารถกดลิงก์ด้านล่างเพื่อแจ้งยอดรุ่นของท่านได้เลย (ไม่ต้องสมัครสมาชิก/ไม่ต้องใส่รหัสผ่าน):`,
-    `👉 ${url}`,
-    ``,
-    `หากรุ่นพี่ท่านใดไม่สะดวกกดลิงก์ สามารถโทรหรือทักแจ้งเจ้าหน้าที่ได้โดยตรงที่:`,
-    `☎️ ${event.staff_contact}`,
-  ].join("\n");
+    `👉 ${url}`
+  );
+
+  if (event.staff_contact) {
+    lines.push(
+      ``,
+      `หากรุ่นพี่ท่านใดไม่สะดวกกดลิงก์ สามารถโทรหรือทักแจ้งเจ้าหน้าที่ได้โดยตรงที่:`,
+      `☎️ ${event.staff_contact}`
+    );
+  }
+
+  return lines.join("\n");
 }
 
 /**
@@ -75,19 +92,27 @@ export function formatFollowUpMessage(
   repName?: string | null
 ): string {
   const url = buildEventUrl(baseUrl, event.slug, generationId);
-  const greeting = repName ? `สวัสดีครับคุณ${repName} (ตัวแทนรุ่น ${generationId})` : `สวัสดีครับ ตัวแทนรุ่น ${generationId}`;
+  const displayDate = formatEventDate(event.event_date);
+  const greeting = repName
+    ? `สวัสดีครับคุณ${repName} (ตัวแทนรุ่น ${generationId})`
+    : `สวัสดีครับ ตัวแทนรุ่น ${generationId}`;
 
-  return [
+  const lines = [
     `${greeting} 🙏`,
     `ขออนุญาตสอบถามยอดผู้เข้าร่วมงาน "${event.title}"`,
-    `📅 ${event.event_date} | 📍 ${event.venue}`,
+    `📅 ${displayDate} | 📍 ${event.venue}`,
     ``,
     `รบกวนกดลิงก์ด้านล่างเพื่อแจ้งยอดของรุ่น ${generationId} ได้เลยครับ (ล็อกรุ่นไว้ให้แล้ว กรอกแค่ตัวเลขได้เลย):`,
     `👉 ${url}`,
     ``,
     `หรือแจ้งจำนวนกลับมาทางแชทนี้ได้เลยครับ เดี๋ยวเจ้าหน้าที่บันทึกให้ครับ`,
-    `☎️ ติดต่อเจ้าหน้าที่: ${event.staff_contact}`,
-  ].join("\n");
+  ];
+
+  if (event.staff_contact) {
+    lines.push(`☎️ ติดต่อเจ้าหน้าที่: ${event.staff_contact}`);
+  }
+
+  return lines.join("\n");
 }
 
 /**

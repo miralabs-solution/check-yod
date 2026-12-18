@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import {
   Plus,
   Calendar,
@@ -10,52 +11,286 @@ import {
   ExternalLink,
   Power,
   Pencil,
-  X,
-  Check,
+  Loader2,
+  Phone,
+  Link2,
+  FileText,
 } from "lucide-react";
+import { formatEventDate } from "@nab-toh/core";
 import type { EventRow } from "@nab-toh/db";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { DateTimePicker } from "@/components/ui/date-time-picker";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   createEventAction,
   toggleEventStatusAction,
   updateEventAction,
 } from "../actions";
 
-export function EventsManager({ events }: { events: EventRow[] }) {
-  const [showCreate, setShowCreate] = useState(events.length === 0);
-  const [editingId, setEditingId] = useState<string | null>(null);
+interface EventFormDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  editingEvent: EventRow | null;
+}
+
+function EventFormDialog({ open, onOpenChange, editingEvent }: EventFormDialogProps) {
+  const [title, setTitle] = useState(editingEvent?.title ?? "");
+  const [venue, setVenue] = useState(editingEvent?.venue ?? "");
+  const [eventDate, setEventDate] = useState(editingEvent?.event_date ?? "");
+  const [description, setDescription] = useState(editingEvent?.description ?? "");
+  const [seatsPerTable, setSeatsPerTable] = useState(
+    editingEvent ? String(editingEvent.seats_per_table) : ""
+  );
+  const [slug, setSlug] = useState(editingEvent?.slug ?? "");
+  const [staffContact, setStaffContact] = useState(editingEvent?.staff_contact ?? "");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  function handleCreate(formData: FormData) {
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
     setError(null);
+
+    if (!title.trim()) {
+      setError("กรุณาระบุชื่องาน");
+      return;
+    }
+    if (!eventDate.trim()) {
+      setError("กรุณาเลือกวัน-เวลาจัดงาน");
+      return;
+    }
+    if (!venue.trim()) {
+      setError("กรุณาระบุสถานที่จัดงาน");
+      return;
+    }
+
+    const formData = new FormData();
+    if (editingEvent) {
+      formData.set("id", editingEvent.id);
+    }
+    formData.set("title", title.trim());
+    formData.set("event_date", eventDate.trim());
+    formData.set("venue", venue.trim());
+    formData.set("description", description.trim());
+    formData.set("seats_per_table", seatsPerTable.trim());
+    formData.set("slug", slug.trim().toLowerCase());
+    formData.set("staff_contact", staffContact.trim());
+
     startTransition(async () => {
-      const res = await createEventAction(formData);
+      const res = editingEvent
+        ? await updateEventAction(formData)
+        : await createEventAction(formData);
+
       if (!res.ok) {
-        setError(res.error ?? "สร้างงานไม่สำเร็จ");
-      } else {
-        setShowCreate(false);
+        const msg = res.error ?? "บันทึกข้อมูลไม่สำเร็จ";
+        setError(msg);
+        toast.error(msg);
+        return;
       }
+
+      toast.success(
+        editingEvent
+          ? "บันทึกการแก้ไขงานเรียบร้อยแล้ว"
+          : "สร้างงานใหม่และเปิดรับยอดเรียบร้อยแล้ว"
+      );
+      onOpenChange(false);
     });
   }
 
-  function handleUpdate(formData: FormData) {
-    setError(null);
-    startTransition(async () => {
-      const res = await updateEventAction(formData);
-      if (!res.ok) {
-        setError(res.error ?? "แก้ไขงานไม่สำเร็จ");
-      } else {
-        setEditingId(null);
-      }
-    });
+  return (
+    <Dialog open={open} onOpenChange={(next) => !isPending && onOpenChange(next)}>
+      <DialogContent className="sm:max-w-xl">
+        <DialogHeader>
+          <DialogTitle>
+            {editingEvent ? "แก้ไขข้อมูลงาน" : "สร้างงานใหม่"}
+          </DialogTitle>
+          <DialogDescription>
+            กรอกข้อมูลหลักที่มีเครื่องหมาย <span className="font-semibold text-red-500">*</span> ส่วนข้อมูลเพิ่มเติมสามารถปล่อยว่างหรือมาแก้ไขทีหลังได้
+          </DialogDescription>
+        </DialogHeader>
+
+        {error && (
+          <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Required Fields */}
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="event-title">
+                ชื่องาน <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="event-title"
+                required
+                disabled={isPending}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="เช่น งานคืนสู่เหย้าสมาคมศิษย์เก่า 2569"
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="event-date-picker">
+                  วัน-เวลาจัดงาน <span className="text-red-500">*</span>
+                </Label>
+                <DateTimePicker
+                  id="event-date-picker"
+                  value={eventDate}
+                  onChange={setEventDate}
+                  disabled={isPending}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="event-venue">
+                  สถานที่จัดงาน <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="event-venue"
+                  required
+                  disabled={isPending}
+                  value={venue}
+                  onChange={(e) => setVenue(e.target.value)}
+                  placeholder="เช่น หอประชุมใหญ่สมาคมศิษย์เก่า"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Optional Fields */}
+          <div className="space-y-4 border-t border-slate-100 pt-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              ข้อมูลเพิ่มเติม (ไม่บังคับ)
+            </p>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="event-description">รายละเอียดงาน</Label>
+              <Textarea
+                id="event-description"
+                disabled={isPending}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                rows={3}
+                placeholder="เช่น กำหนดการ การแต่งกาย ที่จอดรถ หรือหมายเหตุเพิ่มเติมสำหรับศิษย์เก่า"
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="event-seats">จำนวนคนต่อโต๊ะ</Label>
+                <Input
+                  id="event-seats"
+                  type="number"
+                  min={1}
+                  max={50}
+                  disabled={isPending}
+                  value={seatsPerTable}
+                  onChange={(e) => setSeatsPerTable(e.target.value)}
+                  placeholder="ค่าเริ่มต้น 10 คน/โต๊ะ"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="event-slug">ลิงก์งาน (Slug)</Label>
+                <Input
+                  id="event-slug"
+                  disabled={isPending}
+                  value={slug}
+                  onChange={(e) => setSlug(e.target.value)}
+                  placeholder="ปล่อยว่างเพื่อสร้างอัตโนมัติ"
+                  className="font-mono"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="event-contact">เบอร์โทร / LINE เจ้าหน้าที่</Label>
+              <Input
+                id="event-contact"
+                disabled={isPending}
+                value={staffContact}
+                onChange={(e) => setStaffContact(e.target.value)}
+                placeholder="เช่น 081-234-5678 (คุณนิด) หรือ LINE: @alumni"
+              />
+            </div>
+          </div>
+
+          <DialogFooter className="pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isPending}
+              onClick={() => onOpenChange(false)}
+            >
+              ยกเลิก
+            </Button>
+            <Button type="submit" disabled={isPending}>
+              {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+              {isPending
+                ? "กำลังบันทึก..."
+                : editingEvent
+                  ? "บันทึกการแก้ไข"
+                  : "สร้างงานและเปิดรับยอด"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function EventsManager({ events }: { events: EventRow[] }) {
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingEvent, setEditingEvent] = useState<EventRow | null>(null);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [isToggling, startToggleTransition] = useTransition();
+
+  function openCreateDialog() {
+    setEditingEvent(null);
+    setDialogOpen(true);
+  }
+
+  function openEditDialog(event: EventRow) {
+    setEditingEvent(event);
+    setDialogOpen(true);
   }
 
   function handleToggleStatus(event: EventRow) {
     const nextStatus = event.status === "open" ? "closed" : "open";
-    startTransition(async () => {
+    setTogglingId(event.id);
+    startToggleTransition(async () => {
       const res = await toggleEventStatusAction(event.id, nextStatus);
+      setTogglingId(null);
       if (!res.ok) {
-        setError(res.error ?? "เปลี่ยนสถานะไม่สำเร็จ");
+        toast.error(res.error ?? "เปลี่ยนสถานะไม่สำเร็จ");
+      } else {
+        toast.success(
+          nextStatus === "open"
+            ? `เปิดรับยอด "${event.title}" แล้ว`
+            : `ปิดรับยอด "${event.title}" แล้ว`
+        );
       }
     });
   }
@@ -70,309 +305,137 @@ export function EventsManager({ events }: { events: EventRow[] }) {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowCreate((v) => !v)}
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
-        >
-          {showCreate ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-          {showCreate ? "ปิดฟอร์ม" : "สร้างงานใหม่"}
-        </button>
+        <Button onClick={openCreateDialog}>
+          <Plus className="h-4 w-4" />
+          สร้างงานใหม่
+        </Button>
       </div>
 
-      {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-          {error}
-        </div>
-      )}
-
-      {showCreate && (
-        <form
-          action={handleCreate}
-          className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm"
-        >
-          <h2 className="mb-4 text-lg font-bold text-slate-900">สร้างงานใหม่</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <label className="mb-1 block text-sm font-medium text-slate-700">
-                ชื่องาน *
-              </label>
-              <input
-                name="title"
-                required
-                placeholder="เช่น งานคืนสู่เหย้าสมาคมศิษย์เก่า 2569"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
-                Slug (ลิงก์ `/e/[slug]`) *
-              </label>
-              <input
-                name="slug"
-                required
-                placeholder="reunion-2026"
-                pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-mono text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
-                จำนวนคนต่อโต๊ะ *
-              </label>
-              <input
-                name="seats_per_table"
-                type="number"
-                min={1}
-                max={50}
-                defaultValue={10}
-                required
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
-                วัน-เวลาจัดงาน *
-              </label>
-              <input
-                name="event_date"
-                required
-                placeholder="เสาร์ที่ 14 พ.ย. 2569 เวลา 18:00 น."
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
-                สถานที่จัดงาน *
-              </label>
-              <input
-                name="venue"
-                required
-                placeholder="หอประชุมใหญ่สมาคมศิษย์เก่า"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label className="mb-1 block text-sm font-medium text-slate-700">
-                เบอร์โทร / LINE เจ้าหน้าที่ (สำหรับรุ่นใหญ่ที่ไม่สะดวกกดลิงก์) *
-              </label>
-              <input
-                name="staff_contact"
-                required
-                placeholder="081-234-5678 (คุณนิด) หรือ LINE: @alumni"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
-              />
-            </div>
-          </div>
-
-          <div className="mt-5 flex justify-end gap-3">
-            <button
-              type="button"
-              onClick={() => setShowCreate(false)}
-              className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              ยกเลิก
-            </button>
-            <button
-              type="submit"
-              disabled={isPending}
-              className="rounded-xl bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-            >
-              {isPending ? "กำลังบันทึก..." : "บันทึกและเปิดรับยอด"}
-            </button>
-          </div>
-        </form>
-      )}
+      {/* Key resets form state cleanly whenever switching between create / edit */}
+      <EventFormDialog
+        key={editingEvent ? editingEvent.id : dialogOpen ? "create-open" : "create-closed"}
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        editingEvent={editingEvent}
+      />
 
       {events.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
-          ยังไม่มีงานในระบบ กดปุ่ม &ldquo;สร้างงานใหม่&rdquo; เพื่อเริ่มต้นใช้งาน
-        </div>
+        <Card className="border-dashed">
+          <CardContent className="flex flex-col items-center justify-center py-12 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+              <Calendar className="h-6 w-6" />
+            </div>
+            <h2 className="mt-4 text-base font-bold text-slate-900">
+              ยังไม่มีงานในระบบ
+            </h2>
+            <p className="mt-1 max-w-sm text-sm text-slate-500">
+              เริ่มสร้างงานแรกของสมาคมเพื่อรับแจ้งยอดแต่ละรุ่นและคำนวณโต๊ะอัตโนมัติ
+            </p>
+            <Button onClick={openCreateDialog} className="mt-5">
+              <Plus className="h-4 w-4" />
+              สร้างงานใหม่
+            </Button>
+          </CardContent>
+        </Card>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {events.map((event) => {
-            const isEditing = editingId === event.id;
             const isOpen = event.status === "open";
-
-            if (isEditing) {
-              return (
-                <form
-                  key={event.id}
-                  action={handleUpdate}
-                  className="rounded-2xl border-2 border-emerald-400 bg-white p-5 shadow-sm"
-                >
-                  <input type="hidden" name="id" value={event.id} />
-                  <div className="mb-3 flex items-center justify-between">
-                    <h3 className="font-bold text-slate-900">แก้ไขข้อมูลงาน</h3>
-                    <button
-                      type="button"
-                      onClick={() => setEditingId(null)}
-                      className="text-slate-400 hover:text-slate-700"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-
-                  <div className="space-y-3">
-                    <input
-                      name="title"
-                      defaultValue={event.title}
-                      required
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                      placeholder="ชื่องาน"
-                    />
-                    <div className="grid grid-cols-2 gap-2">
-                      <input
-                        name="slug"
-                        defaultValue={event.slug}
-                        required
-                        className="rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
-                        placeholder="slug"
-                      />
-                      <input
-                        name="seats_per_table"
-                        type="number"
-                        min={1}
-                        max={50}
-                        defaultValue={event.seats_per_table}
-                        required
-                        className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                        placeholder="คน/โต๊ะ"
-                      />
-                    </div>
-                    <input
-                      name="event_date"
-                      defaultValue={event.event_date}
-                      required
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                      placeholder="วัน-เวลา"
-                    />
-                    <input
-                      name="venue"
-                      defaultValue={event.venue}
-                      required
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                      placeholder="สถานที่"
-                    />
-                    <input
-                      name="staff_contact"
-                      defaultValue={event.staff_contact}
-                      required
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                      placeholder="ติดต่อเจ้าหน้าที่"
-                    />
-                  </div>
-
-                  <div className="mt-4 flex justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setEditingId(null)}
-                      className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-600"
-                    >
-                      ยกเลิก
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={isPending}
-                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-emerald-700"
-                    >
-                      <Check className="h-4 w-4" />
-                      บันทึก
-                    </button>
-                  </div>
-                </form>
-              );
-            }
+            const isRowToggling = isToggling && togglingId === event.id;
 
             return (
-              <div
+              <Card
                 key={event.id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300"
+                className="flex flex-col justify-between transition hover:border-slate-300"
               >
-                <div>
+                <CardHeader className="pb-3">
                   <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                          isOpen
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-amber-50 text-amber-800"
-                        }`}
-                      >
+                    <div className="min-w-0">
+                      <Badge variant={isOpen ? "default" : "warning"}>
                         {isOpen ? "● เปิดรับยอด" : "● ปิดรับยอดแล้ว"}
-                      </span>
-                      <h2 className="mt-2 text-lg font-bold text-slate-900">
-                        {event.title}
-                      </h2>
-                      <p className="mt-0.5 font-mono text-xs text-slate-500">
-                        /e/{event.slug}
-                      </p>
+                      </Badge>
+                      <CardTitle className="mt-2.5 truncate">{event.title}</CardTitle>
+                      <CardDescription className="mt-1 flex items-center gap-1 font-mono text-xs">
+                        <Link2 className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate">/e/{event.slug}</span>
+                      </CardDescription>
                     </div>
 
-                    <button
+                    <Button
                       type="button"
-                      onClick={() => setEditingId(event.id)}
-                      className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => openEditDialog(event)}
                       title="แก้ไขข้อมูลงาน"
                     >
-                      <Pencil className="h-4 w-4" />
-                    </button>
+                      <Pencil className="h-4 w-4 text-slate-500" />
+                    </Button>
                   </div>
+                </CardHeader>
 
-                  <div className="mt-4 space-y-1.5 text-sm text-slate-600">
+                <CardContent className="space-y-2 text-sm text-slate-600">
+                  <p className="flex items-center gap-2">
+                    <Calendar className="h-4 w-4 shrink-0 text-emerald-600" />
+                    <span>{formatEventDate(event.event_date)}</span>
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <MapPin className="h-4 w-4 shrink-0 text-slate-400" />
+                    <span>{event.venue}</span>
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <Users className="h-4 w-4 shrink-0 text-slate-400" />
+                    <span>โต๊ะละ {event.seats_per_table} คน</span>
+                  </p>
+                  {event.staff_contact && (
                     <p className="flex items-center gap-2">
-                      <Calendar className="h-4 w-4 shrink-0 text-slate-400" />
-                      <span>{event.event_date}</span>
+                      <Phone className="h-4 w-4 shrink-0 text-slate-400" />
+                      <span>ติดต่อ: {event.staff_contact}</span>
                     </p>
-                    <p className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4 shrink-0 text-slate-400" />
-                      <span>{event.venue}</span>
+                  )}
+                  {event.description && (
+                    <p className="flex items-start gap-2 pt-1 text-xs text-slate-500">
+                      <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+                      <span className="line-clamp-2 whitespace-pre-line">
+                        {event.description}
+                      </span>
                     </p>
-                    <p className="flex items-center gap-2">
-                      <Users className="h-4 w-4 shrink-0 text-slate-400" />
-                      <span>โต๊ะละ {event.seats_per_table} คน · ติดต่อ: {event.staff_contact}</span>
-                    </p>
-                  </div>
-                </div>
+                  )}
+                </CardContent>
 
-                <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
-                  <Link
-                    href={`/admin/events/${event.id}`}
-                    className="flex-1 rounded-xl bg-slate-900 px-4 py-2 text-center text-sm font-semibold text-white transition hover:bg-slate-800"
-                  >
-                    เปิดแดชบอร์ดสรุปยอด
-                  </Link>
+                <CardFooter className="flex-wrap">
+                  <Button asChild variant="default" className="flex-1 bg-slate-900 hover:bg-slate-800">
+                    <Link href={`/admin/events/${event.id}`}>
+                      เปิดแดชบอร์ดสรุปยอด
+                    </Link>
+                  </Button>
 
-                  <Link
-                    href={`/e/${event.slug}`}
-                    target="_blank"
-                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                    title="เปิดหน้าฟอร์มสมาชิก"
-                  >
-                    <ExternalLink className="h-4 w-4" />
-                    ฟอร์ม
-                  </Link>
+                  <Button asChild variant="outline" size="default">
+                    <Link href={`/e/${event.slug}`} target="_blank">
+                      <ExternalLink className="h-4 w-4" />
+                      ฟอร์ม
+                    </Link>
+                  </Button>
 
-                  <button
+                  <Button
                     type="button"
-                    disabled={isPending}
+                    variant="outline"
+                    disabled={isRowToggling}
                     onClick={() => handleToggleStatus(event)}
-                    className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-sm font-medium transition ${
+                    className={
                       isOpen
-                        ? "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
-                        : "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
-                    }`}
+                        ? "border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 hover:text-amber-950"
+                        : "border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 hover:text-emerald-950"
+                    }
                   >
-                    <Power className="h-4 w-4" />
+                    {isRowToggling ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Power className="h-4 w-4" />
+                    )}
                     {isOpen ? "ปิดรับยอด" : "เปิดรับยอด"}
-                  </button>
-                </div>
-              </div>
+                  </Button>
+                </CardFooter>
+              </Card>
             );
           })}
         </div>

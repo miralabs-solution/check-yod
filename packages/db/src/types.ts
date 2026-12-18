@@ -8,10 +8,11 @@ export type EventRow = {
   id: string;
   slug: string;
   title: string;
+  description: string | null;
   event_date: string;
   venue: string;
   seats_per_table: number;
-  staff_contact: string;
+  staff_contact: string | null;
   status: EventStatus;
   created_at: string;
 };
@@ -78,20 +79,22 @@ export type Database = {
           id?: string;
           slug: string;
           title: string;
+          description?: string | null;
           event_date: string;
           venue: string;
           seats_per_table?: number;
-          staff_contact: string;
+          staff_contact?: string | null;
           status?: EventStatus;
           created_at?: string;
         };
         Update: {
           slug?: string;
           title?: string;
+          description?: string | null;
           event_date?: string;
           venue?: string;
           seats_per_table?: number;
-          staff_contact?: string;
+          staff_contact?: string | null;
           status?: EventStatus;
         };
         Relationships: [];

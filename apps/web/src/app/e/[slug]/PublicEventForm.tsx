@@ -11,8 +11,9 @@ import {
   Users,
   AlertCircle,
   RotateCcw,
+  Loader2,
 } from "lucide-react";
-import { calculateTables } from "@nab-toh/core";
+import { calculateTables, formatEventDate } from "@nab-toh/core";
 import type { EventRow } from "@nab-toh/db";
 import {
   submitPublicFeedbackAction,
@@ -181,12 +182,16 @@ export function PublicEventForm({ event, generations, initialGenId }: Props) {
             ปิดรับแจ้งยอดออนไลน์แล้ว
           </h2>
           <p className="mt-3 text-xl leading-relaxed text-slate-800">
-            หากต้องการเพิ่มหรือเปลี่ยนแปลงจำนวนผู้เข้าร่วม กรุณาติดต่อเจ้าหน้าที่โดยตรงที่
+            {event.staff_contact
+              ? "หากต้องการเพิ่มหรือเปลี่ยนแปลงจำนวนผู้เข้าร่วม กรุณาติดต่อเจ้าหน้าที่โดยตรงที่"
+              : "หากต้องการเพิ่มหรือเปลี่ยนแปลงจำนวนผู้เข้าร่วม กรุณาติดต่อเจ้าหน้าที่สมาคมโดยตรง"}
           </p>
-          <div className="mt-5 inline-flex items-center gap-2.5 rounded-2xl bg-white px-6 py-4 text-xl font-bold text-emerald-800 shadow-sm">
-            <Phone className="h-6 w-6 shrink-0" />
-            <span>{event.staff_contact}</span>
-          </div>
+          {event.staff_contact && (
+            <div className="mt-5 inline-flex items-center gap-2.5 rounded-2xl bg-white px-6 py-4 text-xl font-bold text-emerald-800 shadow-sm">
+              <Phone className="h-6 w-6 shrink-0" />
+              <span>{event.staff_contact}</span>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -583,22 +588,25 @@ export function PublicEventForm({ event, generations, initialGenId }: Props) {
           <button
             type="submit"
             disabled={isPending}
-            className="flex min-h-[60px] w-full items-center justify-center rounded-2xl bg-emerald-600 px-6 py-4 text-2xl font-bold text-white shadow-md transition hover:bg-emerald-700 active:scale-[0.99] disabled:opacity-60"
+            className="flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl bg-emerald-600 px-6 py-4 text-2xl font-bold text-white shadow-md transition hover:bg-emerald-700 active:scale-[0.99] disabled:opacity-60"
           >
+            {isPending && <Loader2 className="h-6 w-6 animate-spin" />}
             {isPending ? "กำลังบันทึกยอด..." : "ยืนยันการแจ้งยอด"}
           </button>
         </form>
       )}
 
       {/* Footer Contact for Seniors */}
-      <footer className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 text-center">
-        <p className="text-base text-slate-600">
-          หากไม่สะดวกกดแจ้งออนไลน์ สามารถโทรหรือทัก LINE แจ้งเจ้าหน้าที่ได้โดยตรง:
-        </p>
-        <p className="mt-1.5 text-lg font-bold text-slate-900">
-          ☎️ {event.staff_contact}
-        </p>
-      </footer>
+      {event.staff_contact && (
+        <footer className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 text-center">
+          <p className="text-base text-slate-600">
+            หากไม่สะดวกกดแจ้งออนไลน์ สามารถโทรหรือทัก LINE แจ้งเจ้าหน้าที่ได้โดยตรง:
+          </p>
+          <p className="mt-1.5 text-lg font-bold text-slate-900">
+            ☎️ {event.staff_contact}
+          </p>
+        </footer>
+      )}
     </div>
   );
 }
@@ -616,13 +624,18 @@ function EventHeader({ event }: { event: EventRow }) {
       <div className="mt-4 space-y-1.5 text-lg text-emerald-50">
         <p className="flex items-center gap-2">
           <CalendarDays className="h-5 w-5 shrink-0" />
-          <span>{event.event_date}</span>
+          <span>{formatEventDate(event.event_date)}</span>
         </p>
         <p className="flex items-center gap-2">
           <MapPin className="h-5 w-5 shrink-0" />
           <span>{event.venue}</span>
         </p>
       </div>
+      {event.description && (
+        <p className="mt-4 whitespace-pre-line rounded-2xl bg-white/10 p-3.5 text-base leading-relaxed text-emerald-50">
+          {event.description}
+        </p>
+      )}
     </header>
   );
 }

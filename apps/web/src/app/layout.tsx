@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Noto_Sans_Thai } from "next/font/google";
+import { Toaster } from "sonner";
 import "./globals.css";
 
 const notoSansThai = Noto_Sans_Thai({
@@ -23,6 +24,7 @@ export default function RootLayout({
     <html lang="th" className={notoSansThai.variable}>
       <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
         {children}
+        <Toaster richColors position="top-right" />
       </body>
     </html>
   );

@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { formatEventDate } from "@nab-toh/core";
 import { getAdminDb } from "@/lib/supabase/admin";
 
 export const size = {
@@ -30,7 +31,7 @@ export default async function OpenGraphImage({
 
     if (data) {
       title = data.title;
-      eventDate = data.event_date;
+      eventDate = formatEventDate(data.event_date);
       venue = data.venue;
       status = data.status;
     }

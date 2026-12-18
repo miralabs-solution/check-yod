@@ -116,16 +116,20 @@ describe("LINE message formatters", () => {
 });
 
 describe("Zod schemas", () => {
-  it("validates createEventSchema", () => {
+  it("validates createEventSchema with only required fields", () => {
     const parsed = createEventSchema.parse({
       title: "คืนสู่เหย้า 2569",
-      slug: "reunion-2026",
-      event_date: "14 พ.ย. 2569",
+      event_date: "2026-11-14T18:00",
       venue: "หอประชุม",
-      seats_per_table: "10",
-      staff_contact: "081-000-0000",
+      slug: "",
+      seats_per_table: "",
+      staff_contact: "",
+      description: "แต่งกายชุดสุภาพ",
     });
     expect(parsed.seats_per_table).toBe(10);
+    expect(parsed.slug).toBeUndefined();
+    expect(parsed.staff_contact).toBeNull();
+    expect(parsed.description).toBe("แต่งกายชุดสุภาพ");
     expect(parsed.status).toBe("open");
   });
 

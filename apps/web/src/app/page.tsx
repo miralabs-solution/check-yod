@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CalendarDays, Users, ArrowRight, ShieldCheck } from "lucide-react";
+import { formatEventDate } from "@nab-toh/core";
 import { getAdminDb } from "@/lib/supabase/admin";
 import type { EventRow } from "@nab-toh/db";
 
@@ -70,7 +71,7 @@ export default async function HomePage() {
                       </h3>
                       <p className="mt-1.5 flex items-center gap-2 text-base text-slate-600">
                         <CalendarDays className="h-4 w-4 shrink-0 text-emerald-600" />
-                        <span>{event.event_date}</span>
+                        <span>{formatEventDate(event.event_date)}</span>
                       </p>
                       <p className="mt-1 text-base text-slate-600">📍 {event.venue}</p>
                     </div>

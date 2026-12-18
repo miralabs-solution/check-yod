@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import {
   createEventSchema,
+  generateEventSlug,
   onboardAdminSchema,
   submitHeadcountSchema,
   updateEventSchema,
@@ -22,10 +23,11 @@ export async function createEventAction(formData: FormData): Promise<ActionResul
 
   const parsed = createEventSchema.safeParse({
     title: formData.get("title"),
-    slug: String(formData.get("slug") ?? "").trim().toLowerCase(),
+    description: formData.get("description"),
+    slug: formData.get("slug"),
     event_date: formData.get("event_date"),
     venue: formData.get("venue"),
-    seats_per_table: formData.get("seats_per_table") || 10,
+    seats_per_table: formData.get("seats_per_table"),
     staff_contact: formData.get("staff_contact"),
     status: "open",
   });
@@ -37,16 +39,28 @@ export async function createEventAction(formData: FormData): Promise<ActionResul
     };
   }
 
+  const finalSlug =
+    parsed.data.slug ?? generateEventSlug(parsed.data.title, parsed.data.event_date);
+
   const db = getAdminDb();
   const { data, error } = await db
     .from("events")
-    .insert(parsed.data)
+    .insert({
+      title: parsed.data.title,
+      description: parsed.data.description,
+      slug: finalSlug,
+      event_date: parsed.data.event_date,
+      venue: parsed.data.venue,
+      seats_per_table: parsed.data.seats_per_table,
+      staff_contact: parsed.data.staff_contact,
+      status: parsed.data.status,
+    })
     .select("id")
     .single();
 
   if (error) {
     if (error.code === "23505") {
-      return { ok: false, error: "Slug นี้ถูกใช้งานแล้ว กรุณาใช้ชื่ออื่น" };
+      return { ok: false, error: "ลิงก์ (Slug) นี้ถูกใช้งานแล้ว กรุณาใช้ชื่ออื่นหรือปล่อยว่างให้ระบบสร้างให้อัตโนมัติ" };
     }
     return { ok: false, error: error.message };
   }
@@ -62,7 +76,8 @@ export async function updateEventAction(formData: FormData): Promise<ActionResul
   const parsed = updateEventSchema.safeParse({
     id: formData.get("id"),
     title: formData.get("title"),
-    slug: String(formData.get("slug") ?? "").trim().toLowerCase(),
+    description: formData.get("description"),
+    slug: formData.get("slug"),
     event_date: formData.get("event_date"),
     venue: formData.get("venue"),
     seats_per_table: formData.get("seats_per_table"),
@@ -76,13 +91,18 @@ export async function updateEventAction(formData: FormData): Promise<ActionResul
     };
   }
 
-  const { id, ...fields } = parsed.data;
+  const { id, slug, ...fields } = parsed.data;
+  const updatePayload = {
+    ...fields,
+    ...(slug ? { slug } : {}),
+  };
+
   const db = getAdminDb();
-  const { error } = await db.from("events").update(fields).eq("id", id);
+  const { error } = await db.from("events").update(updatePayload).eq("id", id);
 
   if (error) {
     if (error.code === "23505") {
-      return { ok: false, error: "Slug นี้ถูกใช้งานแล้ว กรุณาใช้ชื่ออื่น" };
+      return { ok: false, error: "ลิงก์ (Slug) นี้ถูกใช้งานแล้ว กรุณาใช้ชื่ออื่น" };
     }
     return { ok: false, error: error.message };
   }

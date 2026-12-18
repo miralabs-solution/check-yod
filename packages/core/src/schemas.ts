@@ -24,16 +24,39 @@ export const eventSlugSchema = z
 
 export const createEventSchema = z.object({
   title: z.string().trim().min(1, "กรุณาระบุชื่องาน").max(200),
-  slug: eventSlugSchema,
+  description: z
+    .string()
+    .trim()
+    .max(2000, "รายละเอียดงานยาวเกินไป")
+    .optional()
+    .nullable()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : undefined))
+    .pipe(eventSlugSchema.optional()),
   event_date: z.string().trim().min(1, "กรุณาระบุวัน-เวลาจัดงาน").max(120),
   venue: z.string().trim().min(1, "กรุณาระบุสถานที่จัดงาน").max(200),
-  seats_per_table: z.coerce
-    .number()
-    .int("จำนวนที่นั่งต่อโต๊ะต้องเป็นจำนวนเต็ม")
-    .min(1, "จำนวนที่นั่งต่อโต๊ะต้องอย่างน้อย 1")
-    .max(50, "จำนวนที่นั่งต่อโต๊ะไม่ควรเกิน 50")
+  seats_per_table: z
+    .preprocess(
+      (v) => (v === "" || v === null || v === undefined ? 10 : v),
+      z.coerce
+        .number()
+        .int("จำนวนที่นั่งต่อโต๊ะต้องเป็นจำนวนเต็ม")
+        .min(1, "จำนวนที่นั่งต่อโต๊ะต้องอย่างน้อย 1")
+        .max(50, "จำนวนที่นั่งต่อโต๊ะไม่ควรเกิน 50")
+    )
     .default(10),
-  staff_contact: z.string().trim().min(1, "กรุณาระบุช่องทางติดต่อเจ้าหน้าที่").max(200),
+  staff_contact: z
+    .string()
+    .trim()
+    .max(200, "ช่องทางติดต่อเจ้าหน้าที่ยาวเกินไป")
+    .optional()
+    .nullable()
+    .transform((v) => (v && v.length > 0 ? v : null)),
   status: eventStatusSchema.default("open"),
 });
 
