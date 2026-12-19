@@ -14,10 +14,10 @@ importers:
 
   apps/web:
     dependencies:
-      '@nab-toh/core':
+      '@check-yod/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@nab-toh/db':
+      '@check-yod/db':
         specifier: workspace:*
         version: link:../../packages/db
       '@radix-ui/react-dialog':

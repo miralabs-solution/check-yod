@@ -30,13 +30,13 @@ import {
   formatEventDate,
   formatFollowUpMessage,
   formatSummaryMessage,
-} from "@nab-toh/core";
+} from "@check-yod/core";
 import type {
   EventGroupSummaryRow,
   EventRow,
   FeedbackRow,
   HeadcountReportRow,
-} from "@nab-toh/db";
+} from "@check-yod/db";
 import {
   createEventGroupAction,
   revertReportAction,

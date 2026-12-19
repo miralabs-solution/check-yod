@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { adminEmailSchema } from "@nab-toh/core";
+import { adminEmailSchema } from "@check-yod/core";
 import { checkOnboardedAdmin } from "@/lib/auth";
 import { getSiteBaseUrl } from "@/lib/site-url";
 import { createSupabaseServerAuthClient } from "@/lib/supabase/server";

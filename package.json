@@ -1,14 +1,14 @@
 {
-  "name": "nab-toh",
+  "name": "check-yod",
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@9.15.4",
   "scripts": {
-    "dev": "pnpm --filter @nab-toh/web dev",
+    "dev": "pnpm --filter @check-yod/web dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "lint": "pnpm --filter @nab-toh/web lint"
+    "lint": "pnpm --filter @check-yod/web lint"
   },
   "devDependencies": {
     "typescript": "^5.8.2"

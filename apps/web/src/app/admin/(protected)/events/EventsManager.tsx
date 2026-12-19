@@ -16,8 +16,8 @@ import {
   FileText,
   Layers,
 } from "lucide-react";
-import { formatEventDate } from "@nab-toh/core";
-import type { EventRow } from "@nab-toh/db";
+import { formatEventDate } from "@check-yod/core";
+import type { EventRow } from "@check-yod/db";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {

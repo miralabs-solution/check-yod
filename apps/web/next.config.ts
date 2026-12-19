@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@nab-toh/core", "@nab-toh/db"],
+  transpilePackages: ["@check-yod/core", "@check-yod/db"],
 };
 
 export default nextConfig;

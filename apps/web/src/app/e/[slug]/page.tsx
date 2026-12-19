@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { formatEventDate } from "@nab-toh/core";
+import { formatEventDate } from "@check-yod/core";
 import { getAdminDb } from "@/lib/supabase/admin";
 import { PublicEventForm, type PublicGroupInfo } from "./PublicEventForm";
 
@@ -26,7 +26,7 @@ export async function generateMetadata({
 
   if (!event) {
     return {
-      title: "ไม่พบงานที่ต้องการ | นับโต๊ะ",
+      title: "ไม่พบงานที่ต้องการ | เช็กยอด",
     };
   }
 

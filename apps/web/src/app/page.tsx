@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { CalendarDays, Users, ArrowRight, ShieldCheck } from "lucide-react";
-import { formatEventDate } from "@nab-toh/core";
+import { formatEventDate } from "@check-yod/core";
 import { getAdminDb } from "@/lib/supabase/admin";
-import type { EventRow } from "@nab-toh/db";
+import type { EventRow } from "@check-yod/db";
 
 export const dynamic = "force-dynamic";
 

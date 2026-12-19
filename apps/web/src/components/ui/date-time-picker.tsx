@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { CalendarIcon, Clock } from "lucide-react";
-import { formatEventDate } from "@nab-toh/core";
+import { formatEventDate } from "@check-yod/core";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 import { Calendar } from "./calendar";

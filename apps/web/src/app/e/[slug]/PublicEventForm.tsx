@@ -14,8 +14,8 @@ import {
   Loader2,
   Search,
 } from "lucide-react";
-import { formatEventDate } from "@nab-toh/core";
-import type { EventRow } from "@nab-toh/db";
+import { formatEventDate } from "@check-yod/core";
+import type { EventRow } from "@check-yod/db";
 import {
   submitPublicFeedbackAction,
   submitPublicHeadcountAction,

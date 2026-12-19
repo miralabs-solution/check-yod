@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { submitFeedbackSchema, submitHeadcountSchema } from "@nab-toh/core";
+import { submitFeedbackSchema, submitHeadcountSchema } from "@check-yod/core";
 import { getAdminDb } from "@/lib/supabase/admin";
 
 export interface PublicHeadcountResult {

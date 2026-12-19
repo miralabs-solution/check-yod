@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { UserPlus, Shield, CheckCircle2, XCircle } from "lucide-react";
-import type { AdminUserRow } from "@nab-toh/db";
+import type { AdminUserRow } from "@check-yod/db";
 import { onboardAdminUserAction, toggleAdminActiveAction } from "../actions";
 
 export function StaffManager({

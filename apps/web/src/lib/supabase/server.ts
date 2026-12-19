@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import type { Database } from "@nab-toh/db";
+import type { Database } from "@check-yod/db";
 
 export async function createSupabaseServerAuthClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

@@ -85,11 +85,11 @@ describe("LINE message formatters", () => {
   };
 
   it("formats Template 1 (Announcement)", () => {
-    const msg = formatAnnouncementMessage(sampleEvent, "https://nabtoh.example.com/");
+    const msg = formatAnnouncementMessage(sampleEvent, "https://checkyod.example.com/");
     expect(msg).toContain("งานคืนสู่เหย้า 2569");
     expect(msg).toContain("แจ้งจำนวนคนของรุ่นท่านได้เลย");
     expect(msg).not.toContain("จัดโต๊ะ");
-    expect(msg).toContain("https://nabtoh.example.com/e/reunion-2026");
+    expect(msg).toContain("https://checkyod.example.com/e/reunion-2026");
     expect(msg).toContain("081-234-5678 (คุณนิด)");
   });
 
@@ -97,11 +97,11 @@ describe("LINE message formatters", () => {
     const msg = formatFollowUpMessage(
       sampleEvent,
       { code: "15", label: "รุ่น 15", rep_name: "สมชาย" },
-      "https://nabtoh.example.com"
+      "https://checkyod.example.com"
     );
     expect(msg).toContain("รุ่น 15");
     expect(msg).toContain("คุณสมชาย");
-    expect(msg).toContain("https://nabtoh.example.com/e/reunion-2026?group=15");
+    expect(msg).toContain("https://checkyod.example.com/e/reunion-2026?group=15");
   });
 
   it("formats Template 3 (Real-time Summary) using custom group_unit_label", () => {
@@ -118,7 +118,7 @@ describe("LINE message formatters", () => {
         { code: "eng", label: "วิศวกรรม", sort_order: 1, current_headcount: 12 },
         { code: "sales", label: "ฝ่ายขาย", sort_order: 2, current_headcount: 10 },
       ],
-      "https://nabtoh.example.com",
+      "https://checkyod.example.com",
       new Date("2026-11-01T10:30:00Z")
     );
     expect(msg).toContain("22 คน");

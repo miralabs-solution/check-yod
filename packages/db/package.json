@@ -1,5 +1,5 @@
 {
-  "name": "@nab-toh/db",
+  "name": "@check-yod/db",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "echo \"No unit tests in @nab-toh/db\"",
+    "test": "echo \"No unit tests in @check-yod/db\"",
     "build": "tsc --noEmit"
   },
   "dependencies": {

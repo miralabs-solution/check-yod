@@ -14,7 +14,7 @@ import {
   updateEventGroupSchema,
   updateEventSchema,
   updateGroupTemplateSchema,
-} from "@nab-toh/core";
+} from "@check-yod/core";
 import { requireAdmin } from "@/lib/auth";
 import { getAdminDb } from "@/lib/supabase/admin";
 

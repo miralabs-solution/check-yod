@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
-import type { AdminUserRow } from "@nab-toh/db";
+import type { AdminUserRow } from "@check-yod/db";
 import { getAdminDb } from "./supabase/admin";
 import { createSupabaseServerAuthClient } from "./supabase/server";
 

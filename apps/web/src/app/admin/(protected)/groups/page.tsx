@@ -1,5 +1,5 @@
 import { getAdminDb } from "@/lib/supabase/admin";
-import type { GroupTemplateItemRow, GroupTemplateRow } from "@nab-toh/db";
+import type { GroupTemplateItemRow, GroupTemplateRow } from "@check-yod/db";
 import { GroupsManager } from "./GroupsManager";
 
 export const dynamic = "force-dynamic";

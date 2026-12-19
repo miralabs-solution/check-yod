@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { formatEventDate } from "@nab-toh/core";
+import { formatEventDate } from "@check-yod/core";
 import { getAdminDb } from "@/lib/supabase/admin";
 
 export const size = {

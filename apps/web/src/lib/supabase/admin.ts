@@ -1,4 +1,4 @@
-import { createServiceRoleClient, type TypedSupabaseClient } from "@nab-toh/db";
+import { createServiceRoleClient, type TypedSupabaseClient } from "@check-yod/db";
 
 let cachedClient: TypedSupabaseClient | null = null;
 
