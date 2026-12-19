@@ -136,7 +136,7 @@ function TemplateFormDialog({
                   onClick={() => setUnitLabel(preset)}
                   className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
                     unitLabel === preset
-                      ? "border-emerald-600 bg-emerald-50 text-emerald-800"
+                      ? "border-[#800020] bg-rose-50 text-[#800020]"
                       : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
                   }`}
                 >
@@ -330,13 +330,13 @@ export function GroupsManager({ templates }: { templates: GroupTemplateWithItems
       {templates.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-[#800020]">
               <Layers className="h-6 w-6" />
             </div>
-            <h2 className="mt-4 text-base font-bold text-slate-900">
+            <h2 className="mt-4 text-base font-bold text-stone-900">
               ยังไม่มีชุดกลุ่มกลางในระบบ
             </h2>
-            <p className="mt-1 max-w-sm text-sm text-slate-500">
+            <p className="mt-1 max-w-sm text-sm text-stone-500">
               สร้างชุดกลุ่มแรกเพื่อนำไปคัดลอกใช้ตอนสร้างงานใหม่ได้อย่างรวดเร็ว
             </p>
             <Button onClick={openCreate} className="mt-5">
@@ -362,8 +362,8 @@ export function GroupsManager({ templates }: { templates: GroupTemplateWithItems
                   }}
                   className={`w-full rounded-2xl border p-4 text-left transition ${
                     isSelected
-                      ? "border-emerald-600 bg-white ring-1 ring-emerald-600 shadow-sm"
-                      : "border-slate-200 bg-white hover:border-slate-300"
+                      ? "border-[#800020] bg-white ring-1 ring-[#800020] shadow-sm"
+                      : "border-stone-200 bg-white hover:border-rose-200"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -599,7 +599,7 @@ export function GroupsManager({ templates }: { templates: GroupTemplateWithItems
                                       type="button"
                                       disabled={isPending}
                                       onClick={() => handleSaveItemEdit(item.id)}
-                                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2 py-1 text-xs font-semibold text-white"
+                                      className="inline-flex items-center gap-1 rounded-lg bg-[#800020] px-2 py-1 text-xs font-semibold text-white hover:bg-[#660019]"
                                     >
                                       <Save className="h-3 w-3" />
                                       บันทึก

@@ -7,7 +7,6 @@ import {
   Plus,
   Calendar,
   MapPin,
-  Users,
   ExternalLink,
   Power,
   Pencil,
@@ -75,9 +74,6 @@ function EventFormDialog({
   const [venue, setVenue] = useState(editingEvent?.venue ?? "");
   const [eventDate, setEventDate] = useState(editingEvent?.event_date ?? "");
   const [description, setDescription] = useState(editingEvent?.description ?? "");
-  const [seatsPerTable, setSeatsPerTable] = useState(
-    editingEvent ? String(editingEvent.seats_per_table) : ""
-  );
   const [slug, setSlug] = useState(editingEvent?.slug ?? "");
   const [staffContact, setStaffContact] = useState(editingEvent?.staff_contact ?? "");
 
@@ -142,7 +138,6 @@ function EventFormDialog({
     formData.set("event_date", eventDate.trim());
     formData.set("venue", venue.trim());
     formData.set("description", description.trim());
-    formData.set("seats_per_table", seatsPerTable.trim());
     formData.set("slug", slug.trim().toLowerCase());
     formData.set("staff_contact", staffContact.trim());
     formData.set("group_unit_label", groupUnitLabel.trim() || "กลุ่ม");
@@ -176,7 +171,7 @@ function EventFormDialog({
             {editingEvent ? "แก้ไขข้อมูลงาน" : "สร้างงานใหม่"}
           </DialogTitle>
           <DialogDescription>
-            กรอกข้อมูลหลักที่มีเครื่องหมาย <span className="font-semibold text-red-500">*</span> และเลือกชุดกลุ่มสำหรับงานนี้
+            กรอกข้อมูลหลักที่มีเครื่องหมาย <span className="font-semibold text-red-600">*</span> และเลือกชุดกลุ่มสำหรับเช็กยอดผู้เข้าร่วมงาน
           </DialogDescription>
         </DialogHeader>
 
@@ -191,7 +186,7 @@ function EventFormDialog({
           <div className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="event-title">
-                ชื่องาน <span className="text-red-500">*</span>
+                ชื่องาน <span className="text-red-600">*</span>
               </Label>
               <Input
                 id="event-title"
@@ -206,7 +201,7 @@ function EventFormDialog({
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="event-date-picker">
-                  วัน-เวลาจัดงาน <span className="text-red-500">*</span>
+                  วัน-เวลาจัดงาน <span className="text-red-600">*</span>
                 </Label>
                 <DateTimePicker
                   id="event-date-picker"
@@ -218,7 +213,7 @@ function EventFormDialog({
 
               <div className="space-y-1.5">
                 <Label htmlFor="event-venue">
-                  สถานที่จัดงาน <span className="text-red-500">*</span>
+                  สถานที่จัดงาน <span className="text-red-600">*</span>
                 </Label>
                 <Input
                   id="event-venue"
@@ -233,14 +228,14 @@ function EventFormDialog({
           </div>
 
           {/* Group Configuration Section */}
-          <div className="space-y-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4">
+          <div className="space-y-3.5 rounded-2xl border border-rose-200 bg-rose-50/40 p-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="flex items-center gap-1.5 text-sm font-bold text-emerald-900">
-                <Layers className="h-4 w-4 text-emerald-600" />
+              <p className="flex items-center gap-1.5 text-sm font-bold text-[#800020]">
+                <Layers className="h-4 w-4 text-[#800020]" />
                 ตั้งค่ากลุ่มสำหรับงานนี้
               </p>
               {!editingEvent && (
-                <span className="text-xs text-slate-500">ปรับเพิ่ม/ซ่อนในแดชบอร์ดทีหลังได้</span>
+                <span className="text-xs text-stone-500">ปรับเพิ่ม/ซ่อนในแดชบอร์ดทีหลังได้</span>
               )}
             </div>
 
@@ -253,12 +248,12 @@ function EventFormDialog({
                     onClick={() => setGroupSourceMode("template")}
                     className={`rounded-xl border p-2.5 text-left text-xs transition ${
                       groupSourceMode === "template"
-                        ? "border-emerald-600 bg-white font-semibold text-emerald-900 shadow-xs"
-                        : "border-slate-200 bg-white/60 text-slate-600 hover:bg-white disabled:opacity-50"
+                        ? "border-[#800020] bg-white font-semibold text-[#800020] shadow-xs"
+                        : "border-stone-200 bg-white/70 text-stone-600 hover:bg-white disabled:opacity-50"
                     }`}
                   >
                     <div className="font-bold">ใช้ชุดกลุ่มกลาง</div>
-                    <div className="mt-0.5 text-[11px] text-slate-500">
+                    <div className="mt-0.5 text-[11px] text-stone-500">
                       คัดลอกจาก Template ที่ตั้งไว้
                     </div>
                   </button>
@@ -269,12 +264,12 @@ function EventFormDialog({
                     onClick={() => setGroupSourceMode("custom")}
                     className={`rounded-xl border p-2.5 text-left text-xs transition ${
                       groupSourceMode === "custom"
-                        ? "border-emerald-600 bg-white font-semibold text-emerald-900 shadow-xs"
-                        : "border-slate-200 bg-white/60 text-slate-600 hover:bg-white"
+                        ? "border-[#800020] bg-white font-semibold text-[#800020] shadow-xs"
+                        : "border-stone-200 bg-white/70 text-stone-600 hover:bg-white"
                     }`}
                   >
                     <div className="font-bold">กำหนดกลุ่มเองทันที</div>
-                    <div className="mt-0.5 text-[11px] text-slate-500">
+                    <div className="mt-0.5 text-[11px] text-stone-500">
                       พิมพ์รายชื่อกลุ่มเฉพาะงานนี้
                     </div>
                   </button>
@@ -288,7 +283,7 @@ function EventFormDialog({
                       disabled={isPending}
                       value={templateId}
                       onChange={(e) => handleTemplateChange(e.target.value)}
-                      className="flex h-10 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-600"
+                      className="flex h-10 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#800020]"
                     >
                       {templates.map((t) => (
                         <option key={t.id} value={t.id}>
@@ -334,8 +329,8 @@ function EventFormDialog({
                     onClick={() => setGroupUnitLabel(preset)}
                     className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
                       groupUnitLabel === preset
-                        ? "border-emerald-600 bg-emerald-600 text-white"
-                        : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                        ? "border-[#800020] bg-[#800020] text-white"
+                        : "border-stone-200 bg-white text-stone-600 hover:border-stone-300"
                     }`}
                   >
                     {preset}
@@ -346,8 +341,8 @@ function EventFormDialog({
           </div>
 
           {/* Optional Fields */}
-          <div className="space-y-4 border-t border-slate-100 pt-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+          <div className="space-y-4 border-t border-stone-100 pt-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">
               ข้อมูลเพิ่มเติม (ไม่บังคับ)
             </p>
 
@@ -365,20 +360,6 @@ function EventFormDialog({
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="event-seats">จำนวนคนต่อโต๊ะ</Label>
-                <Input
-                  id="event-seats"
-                  type="number"
-                  min={1}
-                  max={50}
-                  disabled={isPending}
-                  value={seatsPerTable}
-                  onChange={(e) => setSeatsPerTable(e.target.value)}
-                  placeholder="ค่าเริ่มต้น 10 คน/โต๊ะ"
-                />
-              </div>
-
-              <div className="space-y-1.5">
                 <Label htmlFor="event-slug">ลิงก์งาน (Slug)</Label>
                 <Input
                   id="event-slug"
@@ -389,17 +370,17 @@ function EventFormDialog({
                   className="font-mono"
                 />
               </div>
-            </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="event-contact">เบอร์โทร / LINE เจ้าหน้าที่</Label>
-              <Input
-                id="event-contact"
-                disabled={isPending}
-                value={staffContact}
-                onChange={(e) => setStaffContact(e.target.value)}
-                placeholder="เช่น 081-234-5678 (คุณนิด) หรือ LINE: @event"
-              />
+              <div className="space-y-1.5">
+                <Label htmlFor="event-contact">เบอร์โทร / LINE เจ้าหน้าที่</Label>
+                <Input
+                  id="event-contact"
+                  disabled={isPending}
+                  value={staffContact}
+                  onChange={(e) => setStaffContact(e.target.value)}
+                  placeholder="เช่น 081-234-5678 (คุณนิด)"
+                />
+              </div>
             </div>
           </div>
 
@@ -471,9 +452,9 @@ export function EventsManager({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">จัดการงาน</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            สร้างงานใหม่พร้อมชุดกลุ่ม เปิด/ปิดรับยอดออนไลน์ หรือเข้าไปดูแดชบอร์ดสรุปโต๊ะของแต่ละงาน
+          <h1 className="text-2xl font-bold text-stone-900">จัดการงาน</h1>
+          <p className="mt-1 text-sm text-stone-600">
+            สร้างงานใหม่พร้อมชุดกลุ่ม เปิด/ปิดรับแจ้งยอด หรือเข้าไปดูแดชบอร์ดเช็กจำนวนผู้เข้าร่วมของแต่ละงาน
           </p>
         </div>
 
@@ -503,14 +484,14 @@ export function EventsManager({
       {events.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-[#800020]">
               <Calendar className="h-6 w-6" />
             </div>
-            <h2 className="mt-4 text-base font-bold text-slate-900">
+            <h2 className="mt-4 text-base font-bold text-stone-900">
               ยังไม่มีงานในระบบ
             </h2>
-            <p className="mt-1 max-w-sm text-sm text-slate-500">
-              เริ่มสร้างงานแรกเพื่อรับแจ้งยอดแต่ละกลุ่มและคำนวณโต๊ะอัตโนมัติ
+            <p className="mt-1 max-w-sm text-sm text-stone-500">
+              เริ่มสร้างงานแรกเพื่อเปิดรับแจ้งยอดจำนวนผู้เข้าร่วมของแต่ละกลุ่ม
             </p>
             <Button onClick={openCreateDialog} className="mt-5">
               <Plus className="h-4 w-4" />
@@ -527,16 +508,16 @@ export function EventsManager({
             return (
               <Card
                 key={event.id}
-                className="flex flex-col justify-between transition hover:border-slate-300"
+                className="flex flex-col justify-between transition hover:border-rose-200"
               >
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge variant={isOpen ? "default" : "warning"}>
+                        <Badge variant={isOpen ? "success" : "warning"}>
                           {isOpen ? "● เปิดรับยอด" : "● ปิดรับยอดแล้ว"}
                         </Badge>
-                        <Badge variant="secondary">
+                        <Badge variant="gold">
                           หน่วย: {event.group_unit_label || "กลุ่ม"}
                         </Badge>
                       </div>
@@ -554,33 +535,29 @@ export function EventsManager({
                       onClick={() => openEditDialog(event)}
                       title="แก้ไขข้อมูลงาน"
                     >
-                      <Pencil className="h-4 w-4 text-slate-500" />
+                      <Pencil className="h-4 w-4 text-stone-500" />
                     </Button>
                   </div>
                 </CardHeader>
 
-                <CardContent className="space-y-2 text-sm text-slate-600">
+                <CardContent className="space-y-2 text-sm text-stone-600">
                   <p className="flex items-center gap-2">
-                    <Calendar className="h-4 w-4 shrink-0 text-emerald-600" />
+                    <Calendar className="h-4 w-4 shrink-0 text-[#800020]" />
                     <span>{formatEventDate(event.event_date)}</span>
                   </p>
                   <p className="flex items-center gap-2">
-                    <MapPin className="h-4 w-4 shrink-0 text-slate-400" />
+                    <MapPin className="h-4 w-4 shrink-0 text-amber-600" />
                     <span>{event.venue}</span>
-                  </p>
-                  <p className="flex items-center gap-2">
-                    <Users className="h-4 w-4 shrink-0 text-slate-400" />
-                    <span>โต๊ะละ {event.seats_per_table} คน</span>
                   </p>
                   {event.staff_contact && (
                     <p className="flex items-center gap-2">
-                      <Phone className="h-4 w-4 shrink-0 text-slate-400" />
+                      <Phone className="h-4 w-4 shrink-0 text-stone-400" />
                       <span>ติดต่อ: {event.staff_contact}</span>
                     </p>
                   )}
                   {event.description && (
-                    <p className="flex items-start gap-2 pt-1 text-xs text-slate-500">
-                      <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+                    <p className="flex items-start gap-2 pt-1 text-xs text-stone-500">
+                      <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-stone-400" />
                       <span className="line-clamp-2 whitespace-pre-line">
                         {event.description}
                       </span>
@@ -589,9 +566,9 @@ export function EventsManager({
                 </CardContent>
 
                 <CardFooter className="flex-wrap">
-                  <Button asChild variant="default" className="flex-1 bg-slate-900 hover:bg-slate-800">
+                  <Button asChild variant="default" className="flex-1">
                     <Link href={`/admin/events/${event.id}`}>
-                      เปิดแดชบอร์ดสรุปยอด
+                      เปิดแดชบอร์ดเช็กยอด
                     </Link>
                   </Button>
 

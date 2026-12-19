@@ -15,6 +15,8 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
@@ -27,25 +29,38 @@
 }
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  /* Warm Ivory / Stone neutral canvas */
+  --background: #faf8f6;
+  --foreground: #1c1917;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #1c1917;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #059669;
+  --popover-foreground: #1c1917;
+
+  /* Primary: สีเลือดหมู (Rich Maroon / Burgundy) */
+  --primary: #800020;
   --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #ecfdf5;
-  --accent-foreground: #065f46;
+
+  /* Secondary: Warm Cream / Stone */
+  --secondary: #f5f0ec;
+  --secondary-foreground: #292524;
+
+  --muted: #f5f0ec;
+  --muted-foreground: #78716c;
+
+  /* Soft Blush / Maroon tint for hover & highlights */
+  --accent: #fdf2f4;
+  --accent-foreground: #800020;
+
+  /* Complementary Pairing: ทองอุ่น (Warm Antique Gold) */
+  --gold: #b8860b;
+  --gold-soft: #fef6e4;
+
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #cbd5e1;
-  --ring: #059669;
+  --border: #e7e0da;
+  --input: #d6ccc4;
+  --ring: #800020;
   --radius: 0.75rem;
 }
 

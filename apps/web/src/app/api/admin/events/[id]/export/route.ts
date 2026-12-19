@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { calculateTables } from "@nab-toh/core";
 import { getCurrentAdmin } from "@/lib/auth";
 import { getAdminDb } from "@/lib/supabase/admin";
 
@@ -45,10 +44,7 @@ export async function GET(
   const header = [
     `รหัส${unit}`,
     `ชื่อ${unit}`,
-    "จำนวนคน",
-    "โต๊ะเต็ม",
-    "เศษที่นั่ง",
-    "สรุปโต๊ะ",
+    "จำนวนผู้เข้าร่วม (คน)",
     "หมายเหตุล่าสุด",
     "ผู้แจ้งล่าสุด",
     `ตัวแทน${unit}`,
@@ -58,15 +54,11 @@ export async function GET(
   const lines = [header.map(escapeCsvCell).join(",")];
 
   for (const r of rows) {
-    const calc = calculateTables(r.current_headcount, event.seats_per_table);
     lines.push(
       [
         r.code,
         r.label,
         r.current_headcount,
-        calc.fullTables,
-        calc.remainder,
-        calc.displayText,
         r.latest_note,
         r.latest_reporter_name,
         r.rep_name,

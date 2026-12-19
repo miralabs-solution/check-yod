@@ -102,7 +102,7 @@ export function DateTimePicker({
               type="time"
               value={time}
               onChange={(e) => handleTimeChange(e.target.value)}
-              className="rounded-lg border border-slate-300 px-2.5 py-1 text-sm font-medium text-slate-900 outline-none focus:border-emerald-600"
+              className="rounded-lg border border-stone-300 px-2.5 py-1 text-sm font-medium text-stone-900 outline-none focus:border-[#800020]"
             />
             <Button
               type="button"

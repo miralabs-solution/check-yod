@@ -32,11 +32,11 @@ export function LoginForm({ initialError }: { initialError?: string }) {
   return (
     <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
       <div className="mb-6">
-        <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-          สำหรับเจ้าหน้าที่สมาคม
+        <span className="inline-flex items-center rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-[#800020]">
+          สำหรับเจ้าหน้าที่
         </span>
-        <h1 className="mt-3 text-2xl font-bold text-slate-900">เข้าสู่ระบบจัดการงาน</h1>
-        <p className="mt-1.5 text-sm text-slate-600">
+        <h1 className="mt-3 text-2xl font-bold text-stone-900">เข้าสู่ระบบจัดการงาน</h1>
+        <p className="mt-1.5 text-sm text-stone-600">
           ใช้อีเมลที่ได้รับการ Onboard แล้วเพื่อรับลิงก์หรือรหัสยืนยันเข้าสู่ระบบ
         </p>
       </div>
@@ -59,20 +59,20 @@ export function LoginForm({ initialError }: { initialError?: string }) {
           <div>
             <label
               htmlFor="email"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="mb-1.5 block text-sm font-medium text-stone-700"
             >
               อีเมลเจ้าหน้าที่
             </label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
               <input
                 id="email"
                 name="email"
                 type="email"
                 required
                 autoComplete="email"
-                placeholder="staff@alumni.or.th"
-                className="w-full rounded-xl border border-slate-300 py-3 pl-10 pr-4 text-base text-slate-900 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+                placeholder="staff@example.com"
+                className="w-full rounded-xl border border-stone-300 py-3 pl-10 pr-4 text-base text-stone-900 outline-none transition focus:border-[#800020] focus:ring-2 focus:ring-rose-100"
               />
             </div>
           </div>
@@ -80,7 +80,7 @@ export function LoginForm({ initialError }: { initialError?: string }) {
           <button
             type="submit"
             disabled={isRequesting}
-            className="flex min-h-[48px] w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-base font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[#800020] px-4 py-3 text-base font-semibold text-white transition hover:bg-[#660019] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isRequesting ? "กำลังตรวจสอบสิทธิ์และส่งอีเมล..." : "ส่งลิงก์ / รหัสยืนยันเข้าสู่ระบบ"}
           </button>
@@ -100,12 +100,12 @@ export function LoginForm({ initialError }: { initialError?: string }) {
             <div>
               <label
                 htmlFor="token"
-                className="mb-1.5 block text-sm font-medium text-slate-700"
+                className="mb-1.5 block text-sm font-medium text-stone-700"
               >
                 หรือกรอกรหัส 6 หลักจากอีเมล
               </label>
               <div className="relative">
-                <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
                 <input
                   id="token"
                   name="token"
@@ -114,7 +114,7 @@ export function LoginForm({ initialError }: { initialError?: string }) {
                   autoComplete="one-time-code"
                   maxLength={8}
                   placeholder="123456"
-                  className="w-full rounded-xl border border-slate-300 py-3 pl-10 pr-4 text-center text-lg font-semibold tracking-widest text-slate-900 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+                  className="w-full rounded-xl border border-stone-300 py-3 pl-10 pr-4 text-center text-lg font-semibold tracking-widest text-stone-900 outline-none transition focus:border-[#800020] focus:ring-2 focus:ring-rose-100"
                 />
               </div>
             </div>

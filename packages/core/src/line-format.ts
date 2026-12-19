@@ -1,5 +1,5 @@
 import { formatEventDate } from "./event-utils";
-import { calculateEventTableSummary, calculateTables } from "./table-calc";
+import { calculateEventTableSummary } from "./table-calc";
 
 export interface EventMessageInfo {
   slug: string;
@@ -7,7 +7,7 @@ export interface EventMessageInfo {
   description?: string | null;
   event_date: string;
   venue: string;
-  seats_per_table: number;
+  seats_per_table?: number;
   staff_contact?: string | null;
   group_unit_label?: string | null;
 }
@@ -56,7 +56,7 @@ function formatThaiTimestamp(date: Date | string): string {
 }
 
 /**
- * Template 1: เปิดรับยอด (Announcement)
+ * Template 1: เปิดรับยอด (Announcement — headcount focus)
  */
 export function formatAnnouncementMessage(
   event: EventMessageInfo,
@@ -71,7 +71,6 @@ export function formatAnnouncementMessage(
     `🎉 ${event.title}`,
     `📅 วัน-เวลา: ${displayDate}`,
     `📍 สถานที่: ${event.venue}`,
-    `🍽️ จัดโต๊ะละ ${event.seats_per_table} ท่าน`,
   ];
 
   if (event.description) {
@@ -80,8 +79,8 @@ export function formatAnnouncementMessage(
 
   lines.push(
     ``,
-    `เพื่อความสะดวกในการจัดเตรียมโต๊ะ ไม่ต้องคัดลอกข้อความต่อท้ายในกลุ่มแล้วครับ`,
-    `สามารถกดลิงก์ด้านล่างเพื่อแจ้งยอด${unit}ของท่านได้เลย (ไม่ต้องสมัครสมาชิก/ไม่ต้องใส่รหัสผ่าน):`,
+    `เพื่อความสะดวกในการเช็กยอดผู้เข้าร่วมงาน ไม่ต้องคัดลอกข้อความต่อท้ายในกลุ่มแล้วครับ`,
+    `สามารถกดลิงก์ด้านล่างเพื่อแจ้งจำนวนคนของ${unit}ท่านได้เลย (ไม่ต้องสมัครสมาชิก/ไม่ต้องใส่รหัสผ่าน):`,
     `👉 ${url}`
   );
 
@@ -130,7 +129,7 @@ export function formatFollowUpMessage(
 }
 
 /**
- * Template 3: สรุปยอด Real-time (Summary)
+ * Template 3: สรุปยอดผู้เข้าร่วม Real-time (Summary — headcount focus)
  */
 export function formatSummaryMessage(
   event: EventMessageInfo,
@@ -146,17 +145,13 @@ export function formatSummaryMessage(
   const active = sorted.filter((g) => g.current_headcount > 0);
   const summary = calculateEventTableSummary(
     sorted.map((g) => g.current_headcount),
-    event.seats_per_table
+    event.seats_per_table ?? 10
   );
 
   const lines: string[] = [
     `📊 สรุปยอดผู้เข้าร่วมงาน: ${event.title}`,
     `🕒 อัปเดตเมื่อ: ${formatThaiTimestamp(updatedAt)} น.`,
-    `👥 รวมทั้งหมด: ${summary.totalHeadcount.toLocaleString("th-TH")} คน`,
-    `🪑 ประมาณการโต๊ะ (${event.seats_per_table} คน/โต๊ะ): ${summary.dedicatedFullTables} โต๊ะเต็ม` +
-      (summary.totalRemainderSeats > 0
-        ? ` + เศษรวม ${summary.totalRemainderSeats} คน (ประมาณ ${summary.combinedTablesCeil}–${summary.perGroupTablesCeil} โต๊ะ)`
-        : ` (${summary.combinedTablesCeil} โต๊ะ)`),
+    `👥 รวมผู้เข้าร่วมทั้งหมด: ${summary.totalHeadcount.toLocaleString("th-TH")} คน`,
     `📌 แจ้งยอดแล้ว: ${summary.respondedGroups} / ${summary.totalGroups} ${unit}`,
     ``,
   ];
@@ -166,8 +161,7 @@ export function formatSummaryMessage(
   } else {
     lines.push(`รายละเอียด${unit}ที่แจ้งยอดแล้ว:`);
     for (const grp of active) {
-      const calc = calculateTables(grp.current_headcount, event.seats_per_table);
-      lines.push(`• ${grp.label}: ${grp.current_headcount} คน (${calc.displayText})`);
+      lines.push(`• ${grp.label}: ${grp.current_headcount.toLocaleString("th-TH")} คน`);
     }
   }
 

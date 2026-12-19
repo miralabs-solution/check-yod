@@ -87,7 +87,8 @@ describe("LINE message formatters", () => {
   it("formats Template 1 (Announcement)", () => {
     const msg = formatAnnouncementMessage(sampleEvent, "https://nabtoh.example.com/");
     expect(msg).toContain("งานคืนสู่เหย้า 2569");
-    expect(msg).toContain("แจ้งยอดรุ่นของท่านได้เลย");
+    expect(msg).toContain("แจ้งจำนวนคนของรุ่นท่านได้เลย");
+    expect(msg).not.toContain("จัดโต๊ะ");
     expect(msg).toContain("https://nabtoh.example.com/e/reunion-2026");
     expect(msg).toContain("081-234-5678 (คุณนิด)");
   });
@@ -122,9 +123,10 @@ describe("LINE message formatters", () => {
     );
     expect(msg).toContain("22 คน");
     expect(msg).toContain("2 / 3 แผนก");
-    expect(msg).toContain("วิศวกรรม: 12 คน (1 โต๊ะ + เศษ 2)");
-    expect(msg).toContain("ฝ่ายขาย: 10 คน (1 โต๊ะ)");
+    expect(msg).toContain("วิศวกรรม: 12 คน");
+    expect(msg).toContain("ฝ่ายขาย: 10 คน");
     expect(msg).not.toContain("การเงิน:");
+    expect(msg).not.toContain("โต๊ะ");
   });
 });
 

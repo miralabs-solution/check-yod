@@ -11,38 +11,38 @@ export default async function ProtectedAdminLayout({
   const { admin } = await requireAdmin();
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div className="min-h-screen bg-[#faf8f6]">
+      <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-6">
             <Link
               href="/admin/events"
-              className="flex items-center gap-2 text-lg font-bold text-emerald-700"
+              className="flex items-center gap-2.5 text-lg font-bold text-[#800020]"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-sm text-white">
-                นต
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#800020] text-sm font-bold text-amber-100 ring-1 ring-amber-400/50">
+                ชย
               </span>
-              <span>นับโต๊ะ Admin</span>
+              <span>เช็กยอด Admin</span>
             </Link>
 
             <nav className="hidden items-center gap-1 sm:flex">
               <Link
                 href="/admin/events"
-                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
+                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-rose-50 hover:text-[#800020]"
               >
                 <CalendarDays className="h-4 w-4" />
                 จัดการงาน
               </Link>
               <Link
                 href="/admin/groups"
-                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
+                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-rose-50 hover:text-[#800020]"
               >
                 <Layers className="h-4 w-4" />
                 ชุดกลุ่มกลาง
               </Link>
               <Link
                 href="/admin/staff"
-                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
+                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-rose-50 hover:text-[#800020]"
               >
                 <ShieldCheck className="h-4 w-4" />
                 สิทธิ์เจ้าหน้าที่
@@ -50,7 +50,7 @@ export default async function ProtectedAdminLayout({
               <Link
                 href="/"
                 target="_blank"
-                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-stone-500 transition hover:bg-stone-100 hover:text-stone-900"
               >
                 <Users className="h-4 w-4" />
                 หน้าสมาชิก
@@ -60,15 +60,15 @@ export default async function ProtectedAdminLayout({
 
           <div className="flex items-center gap-3">
             <div className="hidden text-right text-xs sm:block">
-              <p className="font-semibold text-slate-800">
+              <p className="font-semibold text-stone-800">
                 {admin.display_name ?? admin.email}
               </p>
-              <p className="text-slate-500">{admin.email}</p>
+              <p className="text-stone-500">{admin.email}</p>
             </div>
             <form action={signOutAdminAction}>
               <button
                 type="submit"
-                className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
+                className="flex items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-sm font-medium text-stone-700 transition hover:bg-rose-50 hover:text-[#800020]"
               >
                 <LogOut className="h-4 w-4" />
                 <span className="hidden sm:inline">ออกจากระบบ</span>
@@ -78,24 +78,24 @@ export default async function ProtectedAdminLayout({
         </div>
 
         {/* Compact mobile nav */}
-        <nav className="flex items-center gap-1 overflow-x-auto border-t border-slate-100 px-4 py-1.5 sm:hidden">
+        <nav className="flex items-center gap-1 overflow-x-auto border-t border-stone-100 px-4 py-1.5 sm:hidden">
           <Link
             href="/admin/events"
-            className="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+            className="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-rose-50 hover:text-[#800020]"
           >
             <CalendarDays className="h-3.5 w-3.5" />
             จัดการงาน
           </Link>
           <Link
             href="/admin/groups"
-            className="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+            className="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-rose-50 hover:text-[#800020]"
           >
             <Layers className="h-3.5 w-3.5" />
             ชุดกลุ่มกลาง
           </Link>
           <Link
             href="/admin/staff"
-            className="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+            className="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-rose-50 hover:text-[#800020]"
           >
             <ShieldCheck className="h-3.5 w-3.5" />
             สิทธิ์เจ้าหน้าที่

@@ -14,7 +14,7 @@ import {
   Loader2,
   Search,
 } from "lucide-react";
-import { calculateTables, formatEventDate } from "@nab-toh/core";
+import { formatEventDate } from "@nab-toh/core";
 import type { EventRow } from "@nab-toh/db";
 import {
   submitPublicFeedbackAction,
@@ -109,7 +109,6 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
     mode === "add"
       ? currentCount + Math.max(0, amount)
       : Math.max(0, amount);
-  const previewCalc = calculateTables(previewTotal, event.seats_per_table);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const displayedGroups = useMemo(() => {
@@ -222,16 +221,16 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
         <EventHeader event={event} />
         <div className="mt-6 rounded-3xl border-2 border-amber-300 bg-amber-50 p-7 text-center shadow-sm">
           <AlertCircle className="mx-auto h-12 w-12 text-amber-700" />
-          <h2 className="mt-4 text-2xl font-bold text-slate-900">
+          <h2 className="mt-4 text-2xl font-bold text-stone-900">
             ปิดรับแจ้งยอดออนไลน์แล้ว
           </h2>
-          <p className="mt-3 text-xl leading-relaxed text-slate-800">
+          <p className="mt-3 text-xl leading-relaxed text-stone-800">
             {event.staff_contact
               ? "หากต้องการเพิ่มหรือเปลี่ยนแปลงจำนวนผู้เข้าร่วม กรุณาติดต่อเจ้าหน้าที่โดยตรงที่"
               : "หากต้องการเพิ่มหรือเปลี่ยนแปลงจำนวนผู้เข้าร่วม กรุณาติดต่อเจ้าหน้าที่โดยตรง"}
           </p>
           {event.staff_contact && (
-            <div className="mt-5 inline-flex items-center gap-2.5 rounded-2xl bg-white px-6 py-4 text-xl font-bold text-emerald-800 shadow-sm">
+            <div className="mt-5 inline-flex items-center gap-2.5 rounded-2xl bg-white px-6 py-4 text-xl font-bold text-[#800020] shadow-sm">
               <Phone className="h-6 w-6 shrink-0" />
               <span>{event.staff_contact}</span>
             </div>
@@ -243,33 +242,25 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
 
   // 2. Success Screen + 1-Line Feedback
   if (submittedResult) {
-    const finalCalc = calculateTables(
-      submittedResult.resultingTotal,
-      event.seats_per_table
-    );
-
     return (
       <div className="mx-auto max-w-xl px-4 py-8">
         <EventHeader event={event} />
 
-        <div className="mt-6 rounded-3xl border-2 border-emerald-500 bg-white p-7 text-center shadow-md">
-          <CheckCircle2 className="mx-auto h-16 w-16 text-emerald-600" />
-          <h2 className="mt-4 text-2xl font-bold text-slate-900">
+        <div className="mt-6 rounded-3xl border-2 border-[#800020] bg-white p-7 text-center shadow-md">
+          <CheckCircle2 className="mx-auto h-16 w-16 text-[#800020]" />
+          <h2 className="mt-4 text-2xl font-bold text-stone-900">
             บันทึกยอดเรียบร้อยแล้วครับ!
           </h2>
-          <p className="mt-3 text-xl text-slate-700">
-            ยอดล่าสุดของ{" "}
-            <span className="font-bold text-slate-900">
+          <p className="mt-3 text-xl text-stone-700">
+            ยอดผู้เข้าร่วมล่าสุดของ{" "}
+            <span className="font-bold text-stone-900">
               {submittedResult.groupLabel}
             </span>
           </p>
 
-          <div className="mt-4 rounded-2xl bg-emerald-50 px-6 py-5">
-            <p className="text-4xl font-extrabold text-emerald-800">
+          <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-6 py-5">
+            <p className="text-4xl font-extrabold text-[#800020]">
               {submittedResult.resultingTotal.toLocaleString("th-TH")} คน
-            </p>
-            <p className="mt-1.5 text-xl font-semibold text-emerald-700">
-              ({finalCalc.displayText})
             </p>
           </div>
 
@@ -284,7 +275,7 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
               setFeedbackComment("");
               setFeedbackSent(false);
             }}
-            className="mt-6 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-slate-300 bg-white px-5 py-3 text-lg font-bold text-slate-800 transition hover:bg-slate-50"
+            className="mt-6 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-stone-300 bg-white px-5 py-3 text-lg font-bold text-stone-800 transition hover:border-[#800020] hover:bg-rose-50 hover:text-[#800020]"
           >
             <RotateCcw className="h-5 w-5" />
             แจ้งยอดเพิ่ม หรือ แก้ไขอีกครั้ง
@@ -292,14 +283,14 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
         </div>
 
         {/* 1-Line Feedback Box */}
-        <div className="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="mt-6 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
           {feedbackSent ? (
-            <p className="text-center text-lg font-semibold text-emerald-700">
+            <p className="text-center text-lg font-semibold text-[#800020]">
               🙏 ขอบคุณสำหรับคำแนะนำครับ!
             </p>
           ) : (
             <form onSubmit={handleSubmitFeedbackForm} className="space-y-4">
-              <p className="text-center text-lg font-bold text-slate-900">
+              <p className="text-center text-lg font-bold text-stone-900">
                 หน้านี้ใช้งานง่ายไหมครับ? (กด 1 ปุ่มได้เลย)
               </p>
               <div className="grid grid-cols-3 gap-2.5">
@@ -317,8 +308,8 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
                     onClick={() => handleSendFeedback(item.key)}
                     className={`min-h-[52px] rounded-2xl border-2 px-2 py-2.5 text-base font-bold transition ${
                       feedbackRating === item.key
-                        ? "border-emerald-600 bg-emerald-50 text-emerald-900"
-                        : "border-slate-200 bg-slate-50 text-slate-800 hover:border-slate-400"
+                        ? "border-[#800020] bg-rose-50 text-[#800020]"
+                        : "border-stone-200 bg-stone-50 text-stone-800 hover:border-stone-400"
                     }`}
                   >
                     {item.label}
@@ -332,12 +323,12 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
                     value={feedbackComment}
                     onChange={(e) => setFeedbackComment(e.target.value)}
                     placeholder="บอกสั้นๆ ได้เลยครับ (ไม่บังคับ)"
-                    className="min-h-[52px] flex-1 rounded-2xl border-2 border-slate-300 px-4 text-lg"
+                    className="min-h-[52px] flex-1 rounded-2xl border-2 border-stone-300 px-4 text-lg"
                   />
                   <button
                     type="submit"
                     disabled={isPending}
-                    className="min-h-[52px] rounded-2xl bg-slate-900 px-5 text-lg font-bold text-white hover:bg-slate-800"
+                    className="min-h-[52px] rounded-2xl bg-[#800020] px-5 text-lg font-bold text-white hover:bg-[#660019]"
                   >
                     ส่ง
                   </button>
@@ -364,18 +355,18 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
 
       {/* STEP 1: Select Group (Adaptive UI: <=15 direct cards, >15 search + chunks) */}
       {!selectedGroup ? (
-        <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-2xl font-bold text-slate-900">
+        <section className="mt-6 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+          <h2 className="text-2xl font-bold text-stone-900">
             1. ท่านอยู่{unit}ไหนครับ?
           </h2>
-          <p className="mt-1.5 text-lg text-slate-600">
+          <p className="mt-1.5 text-lg text-stone-600">
             {isLargeList
               ? `พิมพ์ค้นหาชื่อ${unit} หรือกดเลือกจากรายการด้านล่างได้เลย`
               : `กดเลือก${unit}ของท่านด้านล่างได้เลย`}
           </p>
 
           {groups.length === 0 ? (
-            <div className="mt-6 rounded-2xl border border-dashed border-slate-300 p-6 text-center text-base text-slate-500">
+            <div className="mt-6 rounded-2xl border border-dashed border-stone-300 p-6 text-center text-base text-stone-500">
               ยังไม่มีรายการ{unit}เปิดรับยอดในงานนี้ กรุณาติดต่อเจ้าหน้าที่
             </div>
           ) : (
@@ -383,7 +374,7 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
               {isLargeList && (
                 <div className="mt-5 flex gap-2.5">
                   <div className="relative flex-1">
-                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-400" />
                     <input
                       type="text"
                       value={searchQuery}
@@ -398,14 +389,14 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
                         }
                       }}
                       placeholder={`พิมพ์ค้นหา${unit}...`}
-                      className="min-h-[56px] w-full rounded-2xl border-2 border-slate-300 pl-11 pr-4 text-xl font-bold text-slate-900 outline-none focus:border-emerald-600"
+                      className="min-h-[56px] w-full rounded-2xl border-2 border-stone-300 pl-11 pr-4 text-xl font-bold text-stone-900 outline-none focus:border-[#800020]"
                     />
                   </div>
                   {normalizedQuery && (
                     <button
                       type="button"
                       onClick={handleSearchQuickSelect}
-                      className="min-h-[56px] rounded-2xl bg-emerald-600 px-5 text-lg font-bold text-white transition hover:bg-emerald-700"
+                      className="min-h-[56px] rounded-2xl bg-[#800020] px-5 text-lg font-bold text-white transition hover:bg-[#660019]"
                     >
                       เลือก
                     </button>
@@ -416,7 +407,7 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
               {/* Range Chunk Tabs for Large Lists (when not searching) */}
               {isLargeList && !normalizedQuery && chunks.length > 1 && (
                 <div className="mt-6">
-                  <p className="mb-2.5 text-base font-bold text-slate-700">
+                  <p className="mb-2.5 text-base font-bold text-stone-700">
                     หรือกดเลือกช่วงลำดับ:
                   </p>
                   <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
@@ -427,8 +418,8 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
                         onClick={() => setActiveChunkIdx(idx)}
                         className={`min-h-[48px] rounded-xl border-2 px-2 py-2 text-base font-bold transition ${
                           activeChunkIdx === idx
-                            ? "border-emerald-600 bg-emerald-600 text-white"
-                            : "border-slate-200 bg-slate-50 text-slate-800 hover:border-emerald-400"
+                            ? "border-[#800020] bg-[#800020] text-white"
+                            : "border-stone-200 bg-stone-50 text-stone-800 hover:border-rose-300"
                         }`}
                       >
                         {chunk.label}
@@ -440,7 +431,7 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
 
               {/* Group Buttons Grid */}
               {displayedGroups.length === 0 ? (
-                <p className="mt-5 rounded-2xl bg-slate-50 p-5 text-center text-base text-slate-500">
+                <p className="mt-5 rounded-2xl bg-stone-50 p-5 text-center text-base text-stone-500">
                   ไม่พบ{unit}ที่ตรงกับ &quot;{searchQuery}&quot;
                 </p>
               ) : isLargeList ? (
@@ -450,13 +441,13 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
                       key={g.id}
                       type="button"
                       onClick={() => selectGroup(g)}
-                      className="flex min-h-[60px] flex-col items-center justify-center rounded-2xl border-2 border-slate-200 bg-white px-3 py-2.5 text-center transition hover:border-emerald-600 hover:bg-emerald-50"
+                      className="flex min-h-[60px] flex-col items-center justify-center rounded-2xl border-2 border-stone-200 bg-white px-3 py-2.5 text-center transition hover:border-[#800020] hover:bg-rose-50"
                     >
-                      <span className="text-lg font-bold text-slate-900">
+                      <span className="text-lg font-bold text-stone-900">
                         {g.label}
                       </span>
                       {g.current_headcount > 0 && (
-                        <span className="text-xs font-semibold text-emerald-700">
+                        <span className="text-xs font-semibold text-[#800020]">
                           ({g.current_headcount} คน)
                         </span>
                       )}
@@ -470,16 +461,16 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
                       key={g.id}
                       type="button"
                       onClick={() => selectGroup(g)}
-                      className="flex min-h-[64px] w-full items-center justify-between gap-3 rounded-2xl border-2 border-slate-200 bg-white px-5 py-3.5 text-left transition hover:border-emerald-600 hover:bg-emerald-50"
+                      className="flex min-h-[64px] w-full items-center justify-between gap-3 rounded-2xl border-2 border-stone-200 bg-white px-5 py-3.5 text-left transition hover:border-[#800020] hover:bg-rose-50"
                     >
-                      <span className="text-xl font-bold text-slate-900">
+                      <span className="text-xl font-bold text-stone-900">
                         {g.label}
                       </span>
                       <span
                         className={`shrink-0 rounded-full px-3 py-1 text-sm font-bold ${
                           g.current_headcount > 0
-                            ? "bg-emerald-100 text-emerald-800"
-                            : "bg-slate-100 text-slate-500"
+                            ? "bg-rose-100 text-[#800020]"
+                            : "bg-stone-100 text-stone-500"
                         }`}
                       >
                         {g.current_headcount > 0
@@ -497,20 +488,20 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
         /* STEP 2 & 3: Selected Group -> Mode + Count + Confirm */
         <form onSubmit={handleSubmit} className="mt-6 space-y-5">
           {/* Selected Group & Current Count Card */}
-          <div className="rounded-3xl border-2 border-emerald-600 bg-white p-6 shadow-sm">
+          <div className="rounded-3xl border-2 border-[#800020] bg-white p-6 shadow-sm">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <span className="inline-flex rounded-full bg-emerald-100 px-3 py-1 text-base font-bold text-emerald-800">
+                <span className="inline-flex rounded-full bg-rose-100 px-3 py-1 text-base font-bold text-[#800020]">
                   {selectedGroup.label}
                 </span>
-                <p className="mt-3 text-xl font-bold text-slate-900">
+                <p className="mt-3 text-xl font-bold text-stone-900">
                   ปัจจุบันแจ้งไว้{" "}
-                  <span className="text-2xl text-emerald-700">
+                  <span className="text-2xl text-[#800020]">
                     {selectedGroup.current_headcount} คน
                   </span>
                 </p>
                 {selectedGroup.latest_reporter_name && (
-                  <p className="mt-1 text-base text-slate-600">
+                  <p className="mt-1 text-base text-stone-600">
                     (อัปเดตล่าสุดโดย {selectedGroup.latest_reporter_name})
                   </p>
                 )}
@@ -522,7 +513,7 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
                   setSelectedGroupId(null);
                   setLockedByParam(false);
                 }}
-                className="min-h-[48px] shrink-0 rounded-xl border-2 border-slate-300 px-4 py-2 text-base font-bold text-slate-700 hover:bg-slate-50"
+                className="min-h-[48px] shrink-0 rounded-xl border-2 border-stone-300 px-4 py-2 text-base font-bold text-stone-700 hover:border-[#800020] hover:bg-rose-50 hover:text-[#800020]"
               >
                 {lockedByParam ? `เปลี่ยน${unit}` : `เลือก${unit}อื่น`}
               </button>
@@ -530,8 +521,8 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
           </div>
 
           {/* Mode Toggle */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="mb-3 text-xl font-bold text-slate-900">
+          <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+            <p className="mb-3 text-xl font-bold text-stone-900">
               ต้องการแจ้งแบบไหนครับ?
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -540,12 +531,12 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
                 onClick={() => handleSwitchMode("add")}
                 className={`min-h-[64px] rounded-2xl border-2 p-4 text-left transition ${
                   mode === "add"
-                    ? "border-emerald-600 bg-emerald-50 text-emerald-950"
-                    : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                    ? "border-[#800020] bg-rose-50 text-[#5c0017]"
+                    : "border-stone-200 bg-white text-stone-700 hover:border-stone-300"
                 }`}
               >
                 <p className="text-xl font-bold">➕ เพิ่มจำนวนคน</p>
-                <p className="mt-1 text-base text-slate-600">
+                <p className="mt-1 text-base text-stone-600">
                   แจ้งเพิ่มเฉพาะตัวเอง / กลุ่มเพื่อน
                 </p>
               </button>
@@ -555,12 +546,12 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
                 onClick={() => handleSwitchMode("set_total")}
                 className={`min-h-[64px] rounded-2xl border-2 p-4 text-left transition ${
                   mode === "set_total"
-                    ? "border-emerald-600 bg-emerald-50 text-emerald-950"
-                    : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                    ? "border-[#800020] bg-rose-50 text-[#5c0017]"
+                    : "border-stone-200 bg-white text-stone-700 hover:border-stone-300"
                 }`}
               >
                 <p className="text-xl font-bold">✏️ แก้ไขยอดรวมทั้ง{unit}</p>
-                <p className="mt-1 text-base text-slate-600">
+                <p className="mt-1 text-base text-stone-600">
                   สำหรับตัวแทน{unit}ที่รวมยอดมาแล้ว
                 </p>
               </button>
@@ -570,7 +561,7 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
             <div className="mt-6">
               <label
                 htmlFor="headcount-input"
-                className="mb-2 block text-xl font-bold text-slate-900"
+                className="mb-2 block text-xl font-bold text-stone-900"
               >
                 {mode === "add"
                   ? "จำนวนคนที่จะเพิ่ม (+):"
@@ -586,7 +577,7 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
                     )
                   }
                   aria-label="ลดจำนวน"
-                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-slate-300 bg-slate-50 text-slate-900 active:scale-95"
+                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-stone-300 bg-stone-50 text-stone-900 active:scale-95"
                 >
                   <Minus className="h-7 w-7" />
                 </button>
@@ -604,58 +595,55 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
                       Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0
                     );
                   }}
-                  className="h-16 w-full rounded-2xl border-2 border-slate-300 bg-white text-center text-3xl font-extrabold text-slate-900 outline-none focus:border-emerald-600"
+                  className="h-16 w-full rounded-2xl border-2 border-stone-300 bg-white text-center text-3xl font-extrabold text-stone-900 outline-none focus:border-[#800020]"
                 />
 
                 <button
                   type="button"
                   onClick={() => setAmount((prev) => prev + 1)}
                   aria-label="เพิ่มจำนวน"
-                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 active:scale-95"
+                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-[#800020] bg-rose-50 text-[#800020] active:scale-95"
                 >
                   <Plus className="h-7 w-7" />
                 </button>
               </div>
 
-              {/* Live Preview */}
-              <div className="mt-4 rounded-2xl bg-slate-100 p-4 text-center">
-                <p className="text-lg text-slate-700">
+              {/* Live Preview (Headcount Only) */}
+              <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-center">
+                <p className="text-lg text-stone-700">
                   หลังกดยืนยัน{" "}
-                  <span className="font-bold text-slate-900">
+                  <span className="font-bold text-stone-900">
                     {selectedGroup.label}
                   </span>{" "}
-                  จะมียอดรวม{" "}
-                  <span className="text-2xl font-extrabold text-emerald-700">
-                    {previewTotal} คน
+                  จะมียอดผู้เข้าร่วมรวม{" "}
+                  <span className="text-2xl font-extrabold text-[#800020]">
+                    {previewTotal.toLocaleString("th-TH")} คน
                   </span>
-                </p>
-                <p className="mt-0.5 text-base font-semibold text-slate-600">
-                  ({previewCalc.displayText})
                 </p>
               </div>
             </div>
           </div>
 
           {/* Optional Fields */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="mb-4 text-lg font-bold text-slate-900">
+          <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+            <p className="mb-4 text-lg font-bold text-stone-900">
               ข้อมูลเพิ่มเติม (ไม่บังคับกรอก)
             </p>
             <div className="space-y-4">
               <div>
-                <label className="mb-1.5 block text-base font-semibold text-slate-700">
+                <label className="mb-1.5 block text-base font-semibold text-stone-700">
                   ชื่อผู้แจ้ง
                 </label>
                 <input
                   value={reporterName}
                   onChange={(e) => setReporterName(e.target.value)}
                   placeholder="เช่น คุณสมชาย"
-                  className="min-h-[52px] w-full rounded-2xl border-2 border-slate-300 px-4 text-lg outline-none focus:border-emerald-600"
+                  className="min-h-[52px] w-full rounded-2xl border-2 border-stone-300 px-4 text-lg outline-none focus:border-[#800020]"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-base font-semibold text-slate-700">
+                <label className="mb-1.5 block text-base font-semibold text-stone-700">
                   เบอร์โทรติดต่อกลับ
                 </label>
                 <input
@@ -664,29 +652,29 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
                   value={reporterPhone}
                   onChange={(e) => setReporterPhone(e.target.value)}
                   placeholder="เช่น 081-234-5678"
-                  className="min-h-[52px] w-full rounded-2xl border-2 border-slate-300 px-4 text-lg outline-none focus:border-emerald-600"
+                  className="min-h-[52px] w-full rounded-2xl border-2 border-stone-300 px-4 text-lg outline-none focus:border-[#800020]"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-base font-semibold text-slate-700">
+                <label className="mb-1.5 block text-base font-semibold text-stone-700">
                   หมายเหตุถึงเจ้าหน้าที่
                 </label>
                 <input
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  placeholder="เช่น ขอโต๊ะใกล้เวที, มีผู้สูงอายุใช้รถเข็น"
-                  className="min-h-[52px] w-full rounded-2xl border-2 border-slate-300 px-4 text-lg outline-none focus:border-emerald-600"
+                  placeholder="เช่น มีผู้สูงอายุใช้รถเข็น, แพ้อาหารทะเล"
+                  className="min-h-[52px] w-full rounded-2xl border-2 border-stone-300 px-4 text-lg outline-none focus:border-[#800020]"
                 />
               </div>
             </div>
           </div>
 
-          {/* Big Green Confirm Button */}
+          {/* Big Maroon Confirm Button */}
           <button
             type="submit"
             disabled={isPending}
-            className="flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl bg-emerald-600 px-6 py-4 text-2xl font-bold text-white shadow-md transition hover:bg-emerald-700 active:scale-[0.99] disabled:opacity-60"
+            className="flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#800020] px-6 py-4 text-2xl font-bold text-white shadow-md transition hover:bg-[#660019] active:scale-[0.99] disabled:opacity-60"
           >
             {isPending && <Loader2 className="h-6 w-6 animate-spin" />}
             {isPending ? "กำลังบันทึกยอด..." : "ยืนยันการแจ้งยอด"}
@@ -696,11 +684,11 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
 
       {/* Footer Contact */}
       {event.staff_contact && (
-        <footer className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 text-center">
-          <p className="text-base text-slate-600">
+        <footer className="mt-8 rounded-2xl border border-stone-200 bg-white p-5 text-center">
+          <p className="text-base text-stone-600">
             หากไม่สะดวกกดแจ้งออนไลน์ สามารถโทรหรือทัก LINE แจ้งเจ้าหน้าที่ได้โดยตรง:
           </p>
-          <p className="mt-1.5 text-lg font-bold text-slate-900">
+          <p className="mt-1.5 text-lg font-bold text-stone-900">
             ☎️ {event.staff_contact}
           </p>
         </footer>
@@ -711,26 +699,26 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
 
 function EventHeader({ event }: { event: EventRow }) {
   return (
-    <header className="rounded-3xl bg-gradient-to-br from-emerald-700 to-teal-800 p-6 text-white shadow-md">
-      <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">
+    <header className="rounded-3xl bg-gradient-to-br from-[#7a0922] via-[#8d142c] to-[#560718] p-6 text-white shadow-md ring-1 ring-amber-400/20">
+      <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-300/20 px-3 py-1 text-sm font-semibold text-amber-100">
         <Users className="h-4 w-4" />
-        แจ้งยอดจำนวนคนเพื่อจัดโต๊ะ (ไม่ต้องล็อกอิน)
+        เช็กยอดผู้เข้าร่วมงาน (ไม่ต้องล็อกอิน)
       </div>
       <h1 className="mt-3 text-2xl font-extrabold leading-snug sm:text-3xl">
         {event.title}
       </h1>
-      <div className="mt-4 space-y-1.5 text-lg text-emerald-50">
+      <div className="mt-4 space-y-1.5 text-lg text-rose-50">
         <p className="flex items-center gap-2">
-          <CalendarDays className="h-5 w-5 shrink-0" />
+          <CalendarDays className="h-5 w-5 shrink-0 text-amber-300" />
           <span>{formatEventDate(event.event_date)}</span>
         </p>
         <p className="flex items-center gap-2">
-          <MapPin className="h-5 w-5 shrink-0" />
+          <MapPin className="h-5 w-5 shrink-0 text-amber-300" />
           <span>{event.venue}</span>
         </p>
       </div>
       {event.description && (
-        <p className="mt-4 whitespace-pre-line rounded-2xl bg-white/10 p-3.5 text-base leading-relaxed text-emerald-50">
+        <p className="mt-4 whitespace-pre-line rounded-2xl bg-white/10 p-3.5 text-base leading-relaxed text-rose-50">
           {event.description}
         </p>
       )}

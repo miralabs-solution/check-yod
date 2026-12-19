@@ -11,8 +11,8 @@ const notoSansThai = Noto_Sans_Thai({
 });
 
 export const metadata: Metadata = {
-  title: "นับโต๊ะ — ระบบแจ้งยอดและจัดโต๊ะงานสมาคมศิษย์เก่า",
-  description: "แจ้งยอดจำนวนผู้เข้าร่วมงานของแต่ละรุ่น เพื่อคำนวณและจัดเตรียมโต๊ะได้อย่างสะดวก รวดเร็ว",
+  title: "เช็กยอดผู้เข้าร่วมงาน — ระบบแจ้งจำนวนผู้เข้าร่วมแต่ละกลุ่ม",
+  description: "เช็กยอดจำนวนผู้เข้าร่วมงานของแต่ละกลุ่มหรือรุ่นได้อย่างสะดวก รวดเร็ว ไม่ต้องล็อกอิน",
 };
 
 export default function RootLayout({
@@ -22,7 +22,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="th" className={notoSansThai.variable}>
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
+      <body className="min-h-screen bg-[#faf8f6] text-stone-900 antialiased">
         {children}
         <Toaster richColors position="top-right" />
       </body>

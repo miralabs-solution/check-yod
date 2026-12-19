@@ -66,8 +66,8 @@ export function StaffManager({
         action={handleAdd}
         className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
       >
-        <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-slate-900">
-          <UserPlus className="h-4 w-4 text-emerald-600" />
+        <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-stone-900">
+          <UserPlus className="h-4 w-4 text-[#800020]" />
           เพิ่ม / Onboard เจ้าหน้าที่ใหม่
         </h2>
         <div className="grid gap-3 sm:grid-cols-4">
@@ -75,19 +75,19 @@ export function StaffManager({
             name="email"
             type="email"
             required
-            placeholder="อีเมลเจ้าหน้าที่ เช่น staff@alumni.or.th"
-            className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm sm:col-span-2"
+            placeholder="อีเมลเจ้าหน้าที่ เช่น staff@example.com"
+            className="rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm sm:col-span-2"
           />
           <input
             name="display_name"
             placeholder="ชื่อที่แสดง (เช่น คุณนิด)"
-            className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+            className="rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm"
           />
           <div className="flex gap-2">
             <select
               name="role"
               defaultValue="staff"
-              className="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"
+              className="rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm"
             >
               <option value="staff">Staff</option>
               <option value="admin">Admin</option>
@@ -95,7 +95,7 @@ export function StaffManager({
             <button
               type="submit"
               disabled={isPending}
-              className="flex-1 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+              className="flex-1 rounded-xl bg-[#800020] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#660019] disabled:opacity-60"
             >
               เพิ่มสิทธิ์
             </button>

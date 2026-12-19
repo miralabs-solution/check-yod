@@ -16,8 +16,8 @@ export default async function OpenGraphImage({
 }) {
   const { slug } = await params;
 
-  let title = "ระบบแจ้งยอดร่วมงานสมาคมศิษย์เก่า";
-  let eventDate = "แจ้งจำนวนคนแต่ละรุ่นเพื่อจัดเตรียมโต๊ะ";
+  let title = "ระบบเช็กยอดผู้เข้าร่วมงาน";
+  let eventDate = "แจ้งจำนวนผู้เข้าร่วมงานของแต่ละกลุ่ม";
   let venue = "ไม่ต้องสมัครสมาชิก ไม่ต้องใส่รหัสผ่าน";
   let status = "open";
 
@@ -49,7 +49,7 @@ export default async function OpenGraphImage({
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px",
-          background: "linear-gradient(135deg, #065f46 0%, #0f766e 100%)",
+          background: "linear-gradient(135deg, #7a0922 0%, #560718 100%)",
           color: "#ffffff",
           fontFamily: "sans-serif",
         }}
@@ -65,19 +65,20 @@ export default async function OpenGraphImage({
             style={{
               display: "flex",
               alignItems: "center",
-              background: "rgba(255,255,255,0.18)",
+              background: "rgba(251,191,36,0.22)",
+              color: "#fef3c7",
               padding: "12px 24px",
               borderRadius: "999px",
               fontSize: 28,
               fontWeight: 700,
             }}
           >
-            นับโต๊ะ · ระบบแจ้งยอดสมาคมศิษย์เก่า
+            ระบบเช็กยอดผู้เข้าร่วมงาน
           </div>
           <div
             style={{
               display: "flex",
-              background: status === "open" ? "#10b981" : "#f59e0b",
+              background: status === "open" ? "#d97706" : "#78716c",
               color: "#ffffff",
               padding: "10px 24px",
               borderRadius: "999px",
