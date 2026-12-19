@@ -1052,8 +1052,7 @@ export function EventDashboardClient({
                   const isLatestForGroup =
                     latestReportIdByGroup.get(log.event_group_id) === log.id;
                   const grpLabel =
-                    groupMap.get(log.event_group_id)?.label ??
-                    (log.generation_id ? `รุ่น ${log.generation_id}` : "-");
+                    groupMap.get(log.event_group_id)?.label ?? "-";
 
                   return (
                     <tr key={log.id}>

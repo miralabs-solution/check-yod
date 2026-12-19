@@ -48,18 +48,10 @@ export type EventGroupRow = {
   created_at: string;
 };
 
-export type GenerationRow = {
-  id: number;
-  label: string;
-  rep_name: string | null;
-  rep_contact: string | null;
-};
-
 export type HeadcountReportRow = {
   id: string;
   event_id: string;
   event_group_id: string;
-  generation_id: number | null;
   action_type: ReportActionType;
   delta: number;
   resulting_total: number;
@@ -97,20 +89,6 @@ export type EventGroupSummaryRow = {
   rep_name: string | null;
   rep_contact: string | null;
   is_active: boolean;
-  current_headcount: number;
-  latest_report_id: string | null;
-  latest_note: string | null;
-  latest_reporter_name: string | null;
-  latest_source: ReportSource | null;
-  latest_updated_at: string | null;
-};
-
-export type EventGenerationSummaryRow = {
-  event_id: string;
-  generation_id: number;
-  label: string;
-  rep_name: string | null;
-  rep_contact: string | null;
   current_headcount: number;
   latest_report_id: string | null;
   latest_note: string | null;
@@ -209,28 +187,12 @@ export type Database = {
         };
         Relationships: [];
       };
-      generations: {
-        Row: GenerationRow;
-        Insert: {
-          id: number;
-          label: string;
-          rep_name?: string | null;
-          rep_contact?: string | null;
-        };
-        Update: {
-          label?: string;
-          rep_name?: string | null;
-          rep_contact?: string | null;
-        };
-        Relationships: [];
-      };
       headcount_reports: {
         Row: HeadcountReportRow;
         Insert: {
           id?: string;
           event_id: string;
           event_group_id: string;
-          generation_id?: number | null;
           action_type: ReportActionType;
           delta: number;
           resulting_total: number;
@@ -287,29 +249,12 @@ export type Database = {
         Row: EventGroupSummaryRow;
         Relationships: [];
       };
-      v_event_generation_summary: {
-        Row: EventGenerationSummaryRow;
-        Relationships: [];
-      };
     };
     Functions: {
       submit_group_headcount_report: {
         Args: {
           p_event_id: string;
           p_event_group_id: string;
-          p_action_type: "add" | "set_total";
-          p_amount: number;
-          p_note?: string | null;
-          p_reporter_name?: string | null;
-          p_reporter_phone?: string | null;
-          p_source?: ReportSource;
-        };
-        Returns: HeadcountReportRow;
-      };
-      submit_headcount_report: {
-        Args: {
-          p_event_id: string;
-          p_generation_id: number;
           p_action_type: "add" | "set_total";
           p_amount: number;
           p_note?: string | null;
