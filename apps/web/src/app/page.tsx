@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Users, ArrowRight, ShieldCheck } from "lucide-react";
+import { CalendarDays, MapPin, ArrowUpRight } from "lucide-react";
 import { formatEventDate } from "@check-yod/core";
 import { getAdminDb } from "@/lib/supabase/admin";
 import type { EventRow } from "@check-yod/db";
@@ -14,7 +14,7 @@ async function getOpenEvents(): Promise<EventRow[]> {
       .select("*")
       .eq("status", "open")
       .order("created_at", { ascending: false })
-      .limit(10);
+      .limit(12);
     return data ?? [];
   } catch {
     return [];
@@ -25,76 +25,90 @@ export default async function HomePage() {
   const openEvents = await getOpenEvents();
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-between px-5 py-10">
-      <div>
-        <div className="mb-8 rounded-3xl bg-gradient-to-br from-[#7a0922] via-[#8d142c] to-[#560718] p-7 text-white shadow-md ring-1 ring-amber-400/20">
-          <div className="inline-flex items-center gap-2 rounded-full bg-amber-300/20 px-3.5 py-1 text-sm font-medium text-amber-100">
-            <Users className="h-4 w-4" />
-            ระบบเช็กยอดผู้เข้าร่วมงาน
-          </div>
-          <h1 className="mt-4 text-3xl font-bold leading-snug">
-            แจ้งจำนวนคนที่จะเข้าร่วมงาน
-            <br />
-            ง่าย เร็ว ไม่ต้องล็อกอิน
+    <div className="min-h-screen bg-[#fafafa]">
+      {/* Subtle 2px Maroon top accent line */}
+      <div className="h-0.5 w-full bg-[#7a1228]" />
+
+      {/* Minimal Top Bar */}
+      <header className="mx-auto flex max-w-2xl items-center justify-between px-5 py-6">
+        <div className="flex items-center gap-2">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#7a1228]" />
+          <span className="text-sm font-semibold tracking-tight text-neutral-950">
+            check-yod
+          </span>
+        </div>
+        <Link
+          href="/admin/events"
+          className="text-xs font-medium text-neutral-500 transition-colors hover:text-[#7a1228]"
+        >
+          สำหรับเจ้าหน้าที่
+        </Link>
+      </header>
+
+      {/* Main Content */}
+      <main className="mx-auto max-w-2xl px-5 pb-20 pt-6 sm:pt-12">
+        <div className="mb-10">
+          <h1 className="text-3xl font-semibold tracking-[-0.025em] text-neutral-950 sm:text-4xl">
+            เช็กยอดผู้เข้าร่วมงาน
           </h1>
-          <p className="mt-3 text-lg text-rose-50">
-            เลือกงานที่เปิดรับยอดด้านล่าง หรือเปิดจากลิงก์ที่ได้รับในกลุ่ม LINE ได้ทันที
+          <p className="mt-2.5 text-base leading-relaxed text-neutral-500">
+            เลือกงานที่เปิดรับแจ้งยอดด้านล่าง หรือเปิดจากลิงก์ที่ได้รับได้เลยโดยไม่ต้องล็อกอิน
           </p>
         </div>
 
         <section aria-label="งานที่กำลังเปิดรับแจ้งยอด">
-          <h2 className="mb-4 text-xl font-bold text-stone-900">
-            งานที่กำลังเปิดรับแจ้งยอด
-          </h2>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-xs font-medium uppercase tracking-wider text-neutral-400">
+              เปิดรับแจ้งยอดอยู่
+            </h2>
+            {openEvents.length > 0 && (
+              <span className="text-xs tabular-nums text-neutral-400">
+                {openEvents.length} งาน
+              </span>
+            )}
+          </div>
 
           {openEvents.length === 0 ? (
-            <div className="rounded-2xl border border-stone-200 bg-white p-8 text-center text-stone-600">
-              <p className="text-lg font-medium text-stone-800">
-                ยังไม่มีงานที่เปิดรับยอดในขณะนี้
+            <div className="rounded-2xl border border-neutral-200/80 bg-white px-6 py-14 text-center">
+              <p className="text-sm font-medium text-neutral-800">
+                ยังไม่มีงานที่เปิดรับแจ้งยอดในขณะนี้
               </p>
-              <p className="mt-1 text-base">
-                กรุณาเปิดลิงก์จากกลุ่ม LINE ของงาน หรือติดต่อเจ้าหน้าที่
+              <p className="mt-1 text-sm text-neutral-400">
+                กรุณาเปิดจากลิงก์ที่ได้รับในกลุ่ม หรือติดต่อเจ้าหน้าที่ผู้จัดงาน
               </p>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="divide-y divide-neutral-200/70 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
               {openEvents.map((event) => (
                 <Link
                   key={event.id}
                   href={`/e/${event.slug}`}
-                  className="group block rounded-2xl border-2 border-stone-200 bg-white p-5 shadow-xs transition hover:border-[#800020] hover:shadow-md"
+                  className="group flex items-center justify-between gap-4 px-5 py-5 transition-colors hover:bg-neutral-50/80 sm:px-6"
                 >
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <h3 className="text-xl font-bold text-stone-900 group-hover:text-[#800020]">
-                        {event.title}
-                      </h3>
-                      <p className="mt-1.5 flex items-center gap-2 text-base text-stone-600">
-                        <CalendarDays className="h-4 w-4 shrink-0 text-[#800020]" />
-                        <span>{formatEventDate(event.event_date)}</span>
-                      </p>
-                      <p className="mt-1 text-base text-stone-600">📍 {event.venue}</p>
+                  <div className="min-w-0 space-y-1.5">
+                    <h3 className="truncate text-lg font-semibold tracking-[-0.015em] text-neutral-950 transition-colors group-hover:text-[#7a1228]">
+                      {event.title}
+                    </h3>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-neutral-500">
+                      <span className="inline-flex items-center gap-1.5">
+                        <CalendarDays className="h-3.5 w-3.5 text-neutral-400" strokeWidth={1.75} />
+                        {formatEventDate(event.event_date)}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <MapPin className="h-3.5 w-3.5 text-neutral-400" strokeWidth={1.75} />
+                        {event.venue}
+                      </span>
                     </div>
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-rose-50 text-[#800020] transition group-hover:bg-[#800020] group-hover:text-white">
-                      <ArrowRight className="h-6 w-6" />
-                    </span>
                   </div>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-neutral-200 text-neutral-400 transition-all group-hover:border-[#7a1228] group-hover:bg-[#7a1228] group-hover:text-white">
+                    <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+                  </span>
                 </Link>
               ))}
             </div>
           )}
         </section>
-      </div>
-
-      <footer className="mt-12 border-t border-stone-200 pt-6 text-center">
-        <Link
-          href="/admin/events"
-          className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-stone-600 transition hover:bg-rose-50 hover:text-[#800020]"
-        >
-          <ShieldCheck className="h-4 w-4" />
-          สำหรับเจ้าหน้าที่ (เข้าสู่ระบบ Admin)
-        </Link>
-      </footer>
-    </main>
+      </main>
+    </div>
   );
 }

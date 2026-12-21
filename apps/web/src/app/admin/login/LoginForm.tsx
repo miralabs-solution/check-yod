@@ -25,24 +25,29 @@ export function LoginForm({ initialError }: { initialError?: string }) {
   const activeEmail = requestState.email ?? verifyState.email ?? "";
 
   const errorBanner =
-    (showOtpStep ? verifyState.status === "error" && verifyState.message : requestState.status === "error" && requestState.message) ||
+    (showOtpStep
+      ? verifyState.status === "error" && verifyState.message
+      : requestState.status === "error" && requestState.message) ||
     initialError ||
     null;
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+    <div className="w-full max-w-sm rounded-2xl border border-neutral-200/80 bg-white p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
       <div className="mb-6">
-        <span className="inline-flex items-center rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-[#800020]">
-          สำหรับเจ้าหน้าที่
-        </span>
-        <h1 className="mt-3 text-2xl font-bold text-stone-900">เข้าสู่ระบบจัดการงาน</h1>
-        <p className="mt-1.5 text-sm text-stone-600">
-          ใช้อีเมลที่ได้รับการ Onboard แล้วเพื่อรับลิงก์หรือรหัสยืนยันเข้าสู่ระบบ
+        <div className="flex items-center gap-2 text-xs font-semibold text-neutral-500">
+          <span className="h-2 w-2 rounded-full bg-[#7a1228]" />
+          <span>check-yod · admin</span>
+        </div>
+        <h1 className="mt-3 text-xl font-semibold tracking-tight text-neutral-950">
+          เข้าสู่ระบบจัดการงาน
+        </h1>
+        <p className="mt-1 text-sm text-neutral-500">
+          ใช้อีเมลที่ได้รับสิทธิ์เพื่อรับลิงก์หรือรหัสยืนยัน
         </p>
       </div>
 
       {errorBanner && (
-        <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-800">
+        <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
           <span>{errorBanner}</span>
         </div>
@@ -59,12 +64,12 @@ export function LoginForm({ initialError }: { initialError?: string }) {
           <div>
             <label
               htmlFor="email"
-              className="mb-1.5 block text-sm font-medium text-stone-700"
+              className="mb-1.5 block text-xs font-medium text-neutral-700"
             >
               อีเมลเจ้าหน้าที่
             </label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
               <input
                 id="email"
                 name="email"
@@ -72,7 +77,7 @@ export function LoginForm({ initialError }: { initialError?: string }) {
                 required
                 autoComplete="email"
                 placeholder="staff@example.com"
-                className="w-full rounded-xl border border-stone-300 py-3 pl-10 pr-4 text-base text-stone-900 outline-none transition focus:border-[#800020] focus:ring-2 focus:ring-rose-100"
+                className="h-10 w-full rounded-lg border border-neutral-200 pl-9 pr-3 text-sm text-neutral-950 outline-none transition-colors focus:border-[#7a1228] focus:ring-2 focus:ring-[#7a1228]/15"
               />
             </div>
           </div>
@@ -80,32 +85,32 @@ export function LoginForm({ initialError }: { initialError?: string }) {
           <button
             type="submit"
             disabled={isRequesting}
-            className="flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[#800020] px-4 py-3 text-base font-semibold text-white transition hover:bg-[#660019] disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex h-10 w-full items-center justify-center rounded-lg bg-[#7a1228] px-4 text-sm font-medium text-white transition-colors hover:bg-[#610d1f] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isRequesting ? "กำลังตรวจสอบสิทธิ์และส่งอีเมล..." : "ส่งลิงก์ / รหัสยืนยันเข้าสู่ระบบ"}
+            {isRequesting ? "กำลังส่งอีเมลยืนยัน..." : "ส่งลิงก์ / รหัสยืนยัน"}
           </button>
         </form>
       ) : (
-        <div className="space-y-5">
-          <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+        <div className="space-y-4">
+          <div className="flex items-start gap-2.5 rounded-xl border border-neutral-200 bg-neutral-50 p-3.5 text-xs text-neutral-700">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#7a1228]" />
             <div>
-              <p className="font-semibold">ส่งอีเมลยืนยันเรียบร้อยแล้ว</p>
-              <p className="mt-0.5 text-emerald-800">{requestState.message}</p>
+              <p className="font-semibold text-neutral-900">ส่งอีเมลยืนยันเรียบร้อยแล้ว</p>
+              <p className="mt-0.5 text-neutral-500">{requestState.message}</p>
             </div>
           </div>
 
-          <form action={verifyAction} className="space-y-4">
+          <form action={verifyAction} className="space-y-3.5">
             <input type="hidden" name="email" value={activeEmail} />
             <div>
               <label
                 htmlFor="token"
-                className="mb-1.5 block text-sm font-medium text-stone-700"
+                className="mb-1.5 block text-xs font-medium text-neutral-700"
               >
                 หรือกรอกรหัส 6 หลักจากอีเมล
               </label>
               <div className="relative">
-                <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+                <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
                 <input
                   id="token"
                   name="token"
@@ -114,7 +119,7 @@ export function LoginForm({ initialError }: { initialError?: string }) {
                   autoComplete="one-time-code"
                   maxLength={8}
                   placeholder="123456"
-                  className="w-full rounded-xl border border-stone-300 py-3 pl-10 pr-4 text-center text-lg font-semibold tracking-widest text-stone-900 outline-none transition focus:border-[#800020] focus:ring-2 focus:ring-rose-100"
+                  className="h-11 w-full rounded-lg border border-neutral-200 pl-9 pr-3 text-center text-base font-semibold tracking-widest tabular-nums text-neutral-950 outline-none transition-colors focus:border-[#7a1228] focus:ring-2 focus:ring-[#7a1228]/15"
                 />
               </div>
             </div>
@@ -122,20 +127,20 @@ export function LoginForm({ initialError }: { initialError?: string }) {
             <button
               type="submit"
               disabled={isVerifying}
-              className="flex min-h-[48px] w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-base font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex h-10 w-full items-center justify-center rounded-lg bg-[#7a1228] px-4 text-sm font-medium text-white transition-colors hover:bg-[#610d1f] disabled:opacity-60"
             >
               {isVerifying ? "กำลังยืนยัน..." : "ยืนยันรหัสเข้าสู่ระบบ"}
             </button>
-          </form>
 
-          <button
-            type="button"
-            onClick={() => setResetToEmail(true)}
-            className="flex w-full items-center justify-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            เปลี่ยนอีเมล / ส่งใหม่อีกครั้ง
-          </button>
+            <button
+              type="button"
+              onClick={() => setResetToEmail(true)}
+              className="flex w-full items-center justify-center gap-1.5 py-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-900"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              ใช้อีเมลอื่น
+            </button>
+          </form>
         </div>
       )}
     </div>

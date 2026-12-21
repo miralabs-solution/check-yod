@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { UserPlus, Shield, CheckCircle2, XCircle } from "lucide-react";
+import { UserPlus, Shield } from "lucide-react";
 import type { AdminUserRow } from "@check-yod/db";
 import { onboardAdminUserAction, toggleAdminActiveAction } from "../actions";
 
@@ -24,7 +24,7 @@ export function StaffManager({
       if (!res.ok) {
         setError(res.error ?? "เพิ่มเจ้าหน้าที่ไม่สำเร็จ");
       } else {
-        setSuccess("บันทึกสิทธิ์เจ้าหน้าที่เรียบร้อยแล้ว สามารถใช้อีเมลนี้เข้าสู่ระบบได้ทันที");
+        setSuccess("บันทึกสิทธิ์เจ้าหน้าที่เรียบร้อยแล้ว");
       }
     });
   }
@@ -43,11 +43,11 @@ export function StaffManager({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          จัดการสิทธิ์เจ้าหน้าที่ (Admin Onboarding)
+        <h1 className="text-2xl font-semibold tracking-tight text-neutral-950">
+          สิทธิ์เจ้าหน้าที่
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          เฉพาะอีเมลที่อยู่ในรายการและเปิดใช้งานเท่านั้น ที่สามารถเข้าสู่ระบบ Admin ผ่าน Supabase Auth ได้
+        <p className="mt-1 text-sm text-neutral-500">
+          เฉพาะอีเมลที่อยู่ในรายการและเปิดใช้งานเท่านั้นที่เข้าสู่ระบบจัดการงานได้
         </p>
       </div>
 
@@ -57,37 +57,37 @@ export function StaffManager({
         </div>
       )}
       {success && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-800">
           {success}
         </div>
       )}
 
       <form
         action={handleAdd}
-        className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+        className="rounded-xl border border-neutral-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
       >
-        <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-stone-900">
-          <UserPlus className="h-4 w-4 text-[#800020]" />
-          เพิ่ม / Onboard เจ้าหน้าที่ใหม่
+        <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-neutral-900">
+          <UserPlus className="h-4 w-4 text-[#7a1228]" strokeWidth={1.75} />
+          เพิ่มเจ้าหน้าที่ใหม่
         </h2>
-        <div className="grid gap-3 sm:grid-cols-4">
+        <div className="grid gap-2.5 sm:grid-cols-4">
           <input
             name="email"
             type="email"
             required
-            placeholder="อีเมลเจ้าหน้าที่ เช่น staff@example.com"
-            className="rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm sm:col-span-2"
+            placeholder="อีเมลเจ้าหน้าที่"
+            className="h-9 rounded-lg border border-neutral-200 px-3 text-sm outline-none focus:border-[#7a1228] sm:col-span-2"
           />
           <input
             name="display_name"
-            placeholder="ชื่อที่แสดง (เช่น คุณนิด)"
-            className="rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm"
+            placeholder="ชื่อที่แสดง"
+            className="h-9 rounded-lg border border-neutral-200 px-3 text-sm outline-none focus:border-[#7a1228]"
           />
           <div className="flex gap-2">
             <select
               name="role"
               defaultValue="staff"
-              className="rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm"
+              className="h-9 rounded-lg border border-neutral-200 bg-white px-2.5 text-sm outline-none focus:border-[#7a1228]"
             >
               <option value="staff">Staff</option>
               <option value="admin">Admin</option>
@@ -95,55 +95,52 @@ export function StaffManager({
             <button
               type="submit"
               disabled={isPending}
-              className="flex-1 rounded-xl bg-[#800020] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#660019] disabled:opacity-60"
+              className="h-9 flex-1 rounded-lg bg-[#7a1228] px-3.5 text-sm font-medium text-white transition-colors hover:bg-[#610d1f] disabled:opacity-60"
             >
-              เพิ่มสิทธิ์
+              เพิ่ม
             </button>
           </div>
         </div>
       </form>
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-neutral-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+          <thead className="border-b border-neutral-200/80 bg-neutral-50/70 text-xs font-medium text-neutral-500">
             <tr>
               <th className="px-4 py-3">อีเมล</th>
-              <th className="px-4 py-3">ชื่อเจ้าหน้าที่</th>
+              <th className="px-4 py-3">ชื่อ</th>
               <th className="px-4 py-3">บทบาท</th>
               <th className="px-4 py-3">สถานะ</th>
               <th className="px-4 py-3 text-right">จัดการ</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-neutral-100">
             {staffList.map((item) => (
-              <tr key={item.id}>
-                <td className="px-4 py-3 font-medium text-slate-900">
+              <tr key={item.id} className="hover:bg-neutral-50/60">
+                <td className="px-4 py-3 font-medium text-neutral-900">
                   {item.email}
                   {item.id === currentAdminId && (
-                    <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+                    <span className="ml-2 rounded bg-neutral-100 px-1.5 py-0.5 text-[11px] text-neutral-500">
                       คุณ
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-3 text-slate-700">{item.display_name ?? "-"}</td>
+                <td className="px-4 py-3 text-neutral-600">{item.display_name ?? "—"}</td>
                 <td className="px-4 py-3">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-600">
                     <Shield className="h-3 w-3" />
                     {item.role}
                   </span>
                 </td>
                 <td className="px-4 py-3">
-                  {item.is_active ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
-                      <CheckCircle2 className="h-4 w-4" />
-                      ใช้งานได้
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400">
-                      <XCircle className="h-4 w-4" />
-                      ระงับสิทธิ์
-                    </span>
-                  )}
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-700">
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        item.is_active ? "bg-emerald-500" : "bg-neutral-300"
+                      }`}
+                    />
+                    {item.is_active ? "ใช้งานได้" : "ระงับสิทธิ์"}
+                  </span>
                 </td>
                 <td className="px-4 py-3 text-right">
                   {item.id !== currentAdminId && (
@@ -151,7 +148,7 @@ export function StaffManager({
                       type="button"
                       disabled={isPending}
                       onClick={() => handleToggle(item)}
-                      className="rounded-lg border border-slate-200 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      className="rounded-md border border-neutral-200 px-2.5 py-1 text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-50 hover:text-neutral-950"
                     >
                       {item.is_active ? "ระงับสิทธิ์" : "เปิดใช้งาน"}
                     </button>

@@ -30,10 +30,10 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
         week: "flex w-full mt-1",
         day: "h-9 w-9 text-center text-sm p-0 relative",
         day_button:
-          "inline-flex h-9 w-9 items-center justify-center rounded-lg text-sm font-medium text-stone-800 transition hover:bg-rose-50 hover:text-[#800020] focus:outline-none focus:ring-2 focus:ring-[#800020]/40",
+          "inline-flex h-9 w-9 items-center justify-center rounded-lg text-sm font-medium text-neutral-800 transition hover:bg-[#fdf2f4] hover:text-[#7a1228] focus:outline-none focus:ring-2 focus:ring-[#7a1228]/30",
         selected:
-          "[&>button]:bg-[#800020] [&>button]:text-white [&>button]:hover:bg-[#660019] [&>button]:hover:text-white",
-        today: "[&>button]:border [&>button]:border-amber-500 [&>button]:font-bold",
+          "[&>button]:bg-[#7a1228] [&>button]:text-white [&>button]:hover:bg-[#610d1f] [&>button]:hover:text-white",
+        today: "[&>button]:border [&>button]:border-neutral-300 [&>button]:font-semibold",
         outside: "[&>button]:text-slate-300",
         disabled: "[&>button]:text-slate-300 [&>button]:opacity-50",
         ...classNames,

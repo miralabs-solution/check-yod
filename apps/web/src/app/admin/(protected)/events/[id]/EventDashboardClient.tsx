@@ -22,6 +22,8 @@ import {
   EyeOff,
   Eye,
   Calculator,
+  CalendarDays,
+  MapPin,
 } from "lucide-react";
 import {
   calculateEventTableSummary,
@@ -345,49 +347,57 @@ export function EventDashboardClient({
 
   return (
     <div className="space-y-6">
-      {/* Top Bar */}
+      {/* Minimal Top Bar */}
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
+        <div className="space-y-1.5">
           <Link
             href="/admin/events"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-500 hover:text-[#800020]"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-400 transition-colors hover:text-neutral-900"
           >
-            <ArrowLeft className="h-4 w-4" />
-            กลับหน้ารายการงาน
+            <ArrowLeft className="h-3.5 w-3.5" />
+            รายการงาน
           </Link>
-          <div className="mt-2 flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold text-stone-900">{event.title}</h1>
-            <span
-              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                isOpen ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"
-              }`}
-            >
-              {isOpen ? "● เปิดรับยอด" : "● ปิดรับยอดแล้ว"}
-            </span>
-            <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
-              หน่วย: {unit}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-semibold tracking-[-0.02em] text-neutral-950">
+              {event.title}
+            </h1>
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-xs font-medium text-neutral-700">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  isOpen ? "bg-emerald-500" : "bg-amber-500"
+                }`}
+              />
+              {isOpen ? "เปิดรับยอด" : "ปิดรับยอดแล้ว"}
             </span>
           </div>
-          <p className="mt-1 text-sm text-stone-600">
-            📅 {formatEventDate(event.event_date)} · 📍 {event.venue}
-          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-neutral-500">
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarDays className="h-3.5 w-3.5 text-neutral-400" strokeWidth={1.75} />
+              {formatEventDate(event.event_date)}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 text-neutral-400" strokeWidth={1.75} />
+              {event.venue}
+            </span>
+            <span className="text-neutral-400">หน่วย: {unit}</span>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`/e/${event.slug}`}
             target="_blank"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-sm font-medium text-stone-700 hover:border-rose-200 hover:bg-rose-50 hover:text-[#800020]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-50 hover:text-neutral-950"
           >
-            <ExternalLink className="h-4 w-4" />
-            หน้าฟอร์มสมาชิก
+            <ExternalLink className="h-3.5 w-3.5" />
+            หน้าฟอร์ม
           </Link>
 
           <a
             href={`/api/admin/events/${event.id}/export`}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-sm font-medium text-stone-700 hover:border-rose-200 hover:bg-rose-50 hover:text-[#800020]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-50 hover:text-neutral-950"
           >
-            <Download className="h-4 w-4" />
+            <Download className="h-3.5 w-3.5" />
             Export CSV
           </a>
 
@@ -395,62 +405,52 @@ export function EventDashboardClient({
             type="button"
             disabled={isPending}
             onClick={handleToggleStatus}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold transition ${
-              isOpen
-                ? "border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100"
-                : "border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100"
-            }`}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 text-xs font-medium text-neutral-700 transition-colors hover:border-[#7a1228] hover:text-[#7a1228] disabled:opacity-50"
           >
-            <Power className="h-4 w-4" />
-            {isOpen ? "ปิดรับยอด (Cutoff)" : "เปิดรับยอดอีกครั้ง"}
+            <Power className="h-3.5 w-3.5" />
+            {isOpen ? "ปิดรับยอด" : "เปิดรับยอด"}
           </button>
         </div>
       </div>
 
-      {/* Headcount-Focused Overview Cards */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-rose-200/80 bg-white p-5 shadow-xs">
-          <p className="text-sm font-medium text-stone-500">ผู้เข้าร่วมทั้งหมด</p>
-          <p className="mt-2 text-3xl font-extrabold text-[#800020]">
+      {/* Unified Minimal Metric Strip */}
+      <div className="grid divide-y divide-neutral-200/80 overflow-hidden rounded-xl border border-neutral-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="p-5">
+          <p className="text-xs font-medium text-neutral-500">ผู้เข้าร่วมทั้งหมด</p>
+          <p className="mt-1.5 text-3xl font-semibold tabular-nums tracking-tight text-[#7a1228]">
             {overview.totalHeadcount.toLocaleString("th-TH")}{" "}
-            <span className="text-base font-normal text-stone-500">คน</span>
-          </p>
-          <p className="mt-1.5 text-xs text-stone-500">
-            รวมจากทุก{unit}ที่เปิดใช้งานในงานนี้
+            <span className="text-sm font-normal text-neutral-400">คน</span>
           </p>
         </div>
 
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
+        <div className="p-5">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-medium text-stone-500">{unit}ที่แจ้งยอดแล้ว</p>
-            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-800">
+            <p className="text-xs font-medium text-neutral-500">{unit}ที่แจ้งยอดแล้ว</p>
+            <span className="text-xs font-medium tabular-nums text-neutral-400">
               {responsePct}%
             </span>
           </div>
-          <p className="mt-2 text-3xl font-bold text-stone-900">
+          <p className="mt-1.5 text-3xl font-semibold tabular-nums tracking-tight text-neutral-950">
             {overview.respondedGroups}{" "}
-            <span className="text-base font-normal text-stone-500">
+            <span className="text-sm font-normal text-neutral-400">
               / {overview.totalGroups} {unit}
             </span>
           </p>
-          <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-stone-100">
+          <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-neutral-100">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#800020] to-amber-500 transition-all"
+              className="h-full rounded-full bg-[#7a1228] transition-all"
               style={{ width: `${responsePct}%` }}
             />
           </div>
         </div>
 
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-          <p className="text-sm font-medium text-stone-500">ยังไม่ได้แจ้งยอด</p>
-          <p className="mt-2 text-3xl font-bold text-amber-700">
-            {silentCount}{" "}
-            <span className="text-base font-normal text-stone-500">{unit}</span>
-          </p>
-          <div className="mt-1.5 flex items-center justify-between text-xs">
-            <span className="text-stone-500">
-              {hiddenCount > 0 ? `ซ่อนไว้ ${hiddenCount} ${unit}` : "พร้อมทักตามตัวแทน"}
-            </span>
+        <div className="p-5">
+          <p className="text-xs font-medium text-neutral-500">ยังไม่ได้แจ้งยอด</p>
+          <div className="mt-1.5 flex items-baseline justify-between gap-2">
+            <p className="text-3xl font-semibold tabular-nums tracking-tight text-neutral-950">
+              {silentCount}{" "}
+              <span className="text-sm font-normal text-neutral-400">{unit}</span>
+            </p>
             {silentCount > 0 && (
               <button
                 type="button"
@@ -458,23 +458,26 @@ export function EventDashboardClient({
                   setActiveTab("groups");
                   setFilter("silent");
                 }}
-                className="font-semibold text-[#800020] hover:underline"
+                className="text-xs font-medium text-[#7a1228] hover:underline"
               >
-                ดูรายการที่ยังเงียบ →
+                ดูที่ยังเงียบ →
               </button>
             )}
           </div>
+          {hiddenCount > 0 && (
+            <p className="mt-1 text-xs text-neutral-400">ซ่อนไว้ {hiddenCount} {unit}</p>
+          )}
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-stone-200 pb-3">
+      {/* Minimal Underline Tabs */}
+      <div className="flex gap-5 overflow-x-auto border-b border-neutral-200/80">
         {(
           [
             { key: "groups", label: `เช็กยอดตาม${unit}`, icon: Users },
-            { key: "line", label: "ข้อความ LINE (3 แบบ)", icon: MessageSquareText },
-            { key: "tables", label: "คำนวณจัดโต๊ะ (เสริม)", icon: Calculator },
-            { key: "audit", label: `ประวัติ & Undo (${auditLogs.length})`, icon: History },
+            { key: "line", label: "ข้อความ LINE", icon: MessageSquareText },
+            { key: "tables", label: "คำนวณจัดโต๊ะ", icon: Calculator },
+            { key: "audit", label: `ประวัติ (${auditLogs.length})`, icon: History },
             { key: "feedback", label: `Feedback (${feedbacks.length})`, icon: Smile },
           ] as const
         ).map(({ key, label, icon: Icon }) => (
@@ -482,13 +485,13 @@ export function EventDashboardClient({
             key={key}
             type="button"
             onClick={() => setActiveTab(key)}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+            className={`relative inline-flex shrink-0 items-center gap-1.5 pb-3 text-sm font-medium transition-colors ${
               activeTab === key
-                ? "bg-[#800020] text-white shadow-xs"
-                : "border border-stone-200 bg-white text-stone-600 hover:border-rose-200 hover:text-[#800020]"
+                ? "text-neutral-950 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-[#7a1228]"
+                : "text-neutral-500 hover:text-neutral-900"
             }`}
           >
-            <Icon className="h-4 w-4" />
+            <Icon className="h-3.5 w-3.5" strokeWidth={1.75} />
             {label}
           </button>
         ))}
@@ -498,34 +501,34 @@ export function EventDashboardClient({
       {activeTab === "groups" && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="relative w-60">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative w-56">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder={`ค้นหาชื่อ${unit}, ตัวแทน, หมายเหตุ...`}
-                  className="w-full rounded-xl border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-[#800020]"
+                  placeholder={`ค้นหา${unit}, ตัวแทน...`}
+                  className="h-9 w-full rounded-lg border border-neutral-200 bg-white pl-8 pr-3 text-sm outline-none focus:border-[#7a1228]"
                 />
               </div>
 
-              <div className="flex items-center gap-1 rounded-xl border border-stone-200 bg-white p-1">
+              <div className="flex items-center rounded-lg bg-neutral-100 p-0.5">
                 {(
                   [
                     { k: "all", label: `ทั้งหมด (${activeSummaries.length})` },
                     { k: "silent", label: `ยังเงียบ (${silentCount})` },
                     { k: "active", label: `แจ้งแล้ว (${overview.respondedGroups})` },
-                    { k: "hidden", label: `ที่ซ่อน (${hiddenCount})` },
+                    { k: "hidden", label: `ซ่อน (${hiddenCount})` },
                   ] as const
                 ).map(({ k, label }) => (
                   <button
                     key={k}
                     type="button"
                     onClick={() => setFilter(k)}
-                    className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                    className={`rounded-md px-2.5 py-1 text-xs font-medium transition-all ${
                       filter === k
-                        ? "bg-[#800020] text-white"
-                        : "text-stone-600 hover:bg-rose-50 hover:text-[#800020]"
+                        ? "bg-white text-neutral-950 shadow-2xs"
+                        : "text-neutral-500 hover:text-neutral-900"
                     }`}
                   >
                     {label}
@@ -534,44 +537,43 @@ export function EventDashboardClient({
               </div>
             </div>
 
-            {/* Add group specifically for this event */}
             <form onSubmit={handleAddEventGroup} className="flex items-center gap-2">
               <input
                 value={newGroupLabel}
                 onChange={(e) => setNewGroupLabel(e.target.value)}
-                placeholder={`+ เพิ่ม${unit}เฉพาะงานนี้...`}
+                placeholder={`เพิ่ม${unit}เฉพาะงานนี้...`}
                 disabled={isPending}
-                className="w-48 rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#800020]"
+                className="h-9 w-44 rounded-lg border border-neutral-200 bg-white px-3 text-sm outline-none focus:border-[#7a1228]"
               />
               <button
                 type="submit"
                 disabled={isPending || !newGroupLabel.trim()}
-                className="inline-flex items-center gap-1 rounded-xl bg-[#800020] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#660019] disabled:opacity-50"
+                className="inline-flex h-9 items-center gap-1 rounded-lg bg-[#7a1228] px-3 text-xs font-medium text-white transition-colors hover:bg-[#610d1f] disabled:opacity-50"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-3.5 w-3.5" />
                 เพิ่ม
               </button>
             </form>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-xs">
+          <div className="overflow-x-auto rounded-xl border border-neutral-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
             {filteredSummaries.length === 0 ? (
-              <div className="p-10 text-center text-sm text-stone-500">
+              <div className="p-12 text-center text-sm text-neutral-400">
                 ไม่พบรายการ{unit}ที่ตรงเงื่อนไข
               </div>
             ) : (
-              <table className="w-full min-w-[820px] text-left text-sm">
-                <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase text-stone-500">
+              <table className="w-full min-w-[780px] text-left text-sm">
+                <thead className="border-b border-neutral-200/80 bg-neutral-50/70 text-xs font-medium text-neutral-500">
                   <tr>
                     <th className="px-4 py-3">{unit}</th>
-                    <th className="px-4 py-3">จำนวนผู้เข้าร่วม (Quick-Edit + Enter)</th>
+                    <th className="px-4 py-3">จำนวนคน (กด Enter เพื่อบันทึก)</th>
                     <th className="px-4 py-3">สถานะ</th>
-                    <th className="px-4 py-3">หมายเหตุล่าสุด</th>
+                    <th className="px-4 py-3">หมายเหตุ</th>
                     <th className="px-4 py-3">ตัวแทน{unit}</th>
-                    <th className="px-4 py-3 text-right">ตามงาน / จัดการ</th>
+                    <th className="px-4 py-3 text-right">จัดการ</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100">
+                <tbody className="divide-y divide-neutral-100">
                   {filteredSummaries.map((row) => {
                     const draftVal =
                       quickValues[row.event_group_id] ?? String(row.current_headcount);
@@ -584,25 +586,21 @@ export function EventDashboardClient({
                     return (
                       <tr
                         key={row.event_group_id}
-                        className={
-                          !row.is_active
-                            ? "bg-stone-50/80 opacity-75"
-                            : row.current_headcount > 0
-                              ? "bg-rose-50/25"
-                              : ""
-                        }
+                        className={`transition-colors hover:bg-neutral-50/70 ${
+                          !row.is_active ? "opacity-55" : ""
+                        }`}
                       >
                         <td className="px-4 py-3">
                           {isEditing ? (
                             <input
                               value={groupLabelDraft}
                               onChange={(e) => setGroupLabelDraft(e.target.value)}
-                              className="w-36 rounded border border-stone-300 px-2 py-1 text-xs font-semibold"
+                              className="h-8 w-36 rounded-md border border-neutral-300 px-2 text-xs font-medium"
                             />
                           ) : (
                             <div>
-                              <p className="font-bold text-stone-900">{row.label}</p>
-                              <p className="font-mono text-[11px] text-stone-400">
+                              <p className="font-medium text-neutral-950">{row.label}</p>
+                              <p className="font-mono text-[11px] text-neutral-400">
                                 ?group={row.code}
                               </p>
                             </div>
@@ -629,17 +627,17 @@ export function EventDashboardClient({
                                 }
                               }}
                               aria-label={`แก้ไขยอด ${row.label}`}
-                              className="w-24 rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-center font-bold text-stone-900 outline-none focus:border-[#800020] focus:ring-2 focus:ring-rose-100"
+                              className="h-8 w-20 rounded-md border border-neutral-200 bg-white px-2 text-center font-semibold tabular-nums text-neutral-950 outline-none focus:border-[#7a1228] focus:ring-2 focus:ring-[#7a1228]/15"
                             />
-                            <span className="text-xs text-stone-500">คน</span>
+                            <span className="text-xs text-neutral-400">คน</span>
                             {isDirty && (
                               <button
                                 type="button"
                                 disabled={isPending}
                                 onClick={() => handleQuickSave(row)}
-                                className="inline-flex items-center gap-1 rounded-lg bg-[#800020] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#660019]"
+                                className="inline-flex h-8 items-center gap-1 rounded-md bg-[#7a1228] px-2.5 text-xs font-medium text-white hover:bg-[#610d1f]"
                               >
-                                <Save className="h-3.5 w-3.5" />
+                                <Save className="h-3 w-3" />
                                 บันทึก
                               </button>
                             )}
@@ -647,28 +645,29 @@ export function EventDashboardClient({
                         </td>
 
                         <td className="px-4 py-3">
-                          {row.current_headcount > 0 ? (
-                            <span className="inline-flex rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-[#800020]">
-                              แจ้งยอดแล้ว
-                            </span>
-                          ) : (
-                            <span className="inline-flex rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-500">
-                              ยังไม่แจ้ง
-                            </span>
-                          )}
+                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600">
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                row.current_headcount > 0
+                                  ? "bg-[#7a1228]"
+                                  : "bg-neutral-300"
+                              }`}
+                            />
+                            {row.current_headcount > 0 ? "แจ้งแล้ว" : "ยังไม่แจ้ง"}
+                          </span>
                         </td>
 
-                        <td className="max-w-[200px] px-4 py-3 text-xs text-stone-600">
+                        <td className="max-w-[190px] px-4 py-3 text-xs text-neutral-600">
                           {row.latest_note ? (
                             <p className="truncate" title={row.latest_note}>
                               {row.latest_note}
                             </p>
                           ) : (
-                            <span className="text-stone-400">-</span>
+                            <span className="text-neutral-300">—</span>
                           )}
                           {row.latest_reporter_name && (
-                            <p className="mt-0.5 text-[11px] text-stone-400">
-                              โดย {row.latest_reporter_name}
+                            <p className="mt-0.5 text-[11px] text-neutral-400">
+                              {row.latest_reporter_name}
                             </p>
                           )}
                         </td>
@@ -680,27 +679,27 @@ export function EventDashboardClient({
                                 value={repNameDraft}
                                 onChange={(e) => setRepNameDraft(e.target.value)}
                                 placeholder={`ชื่อตัวแทน${unit}`}
-                                className="rounded border border-stone-300 px-2 py-1 text-xs"
+                                className="h-7 rounded border border-neutral-300 px-2 text-xs"
                               />
                               <input
                                 value={repContactDraft}
                                 onChange={(e) => setRepContactDraft(e.target.value)}
                                 placeholder="เบอร์ / LINE"
-                                className="rounded border border-stone-300 px-2 py-1 text-xs"
+                                className="h-7 rounded border border-neutral-300 px-2 text-xs"
                               />
                               <div className="flex gap-1">
                                 <button
                                   type="button"
                                   disabled={isPending}
                                   onClick={() => handleSaveGroupInfo(row.event_group_id)}
-                                  className="rounded bg-[#800020] px-2 py-1 text-[11px] font-semibold text-white"
+                                  className="rounded bg-[#7a1228] px-2 py-1 text-[11px] font-medium text-white"
                                 >
                                   บันทึก
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setEditingGroupId(null)}
-                                  className="rounded bg-stone-200 px-2 py-1 text-[11px] text-stone-700"
+                                  className="rounded bg-neutral-100 px-2 py-1 text-[11px] text-neutral-600"
                                 >
                                   ยกเลิก
                                 </button>
@@ -709,11 +708,11 @@ export function EventDashboardClient({
                           ) : (
                             <div className="flex items-start justify-between gap-2">
                               <div>
-                                <p className="font-medium text-stone-800">
-                                  {row.rep_name ?? "-"}
+                                <p className="font-medium text-neutral-800">
+                                  {row.rep_name ?? "—"}
                                 </p>
                                 {row.rep_contact && (
-                                  <p className="text-stone-500">{row.rep_contact}</p>
+                                  <p className="text-neutral-400">{row.rep_contact}</p>
                                 )}
                               </div>
                               <button
@@ -724,7 +723,7 @@ export function EventDashboardClient({
                                   setRepNameDraft(row.rep_name ?? "");
                                   setRepContactDraft(row.rep_contact ?? "");
                                 }}
-                                className="rounded p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+                                className="rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700"
                                 title={`แก้ไขชื่อ${unit}และตัวแทน`}
                               >
                                 <Pencil className="h-3.5 w-3.5" />
@@ -752,17 +751,17 @@ export function EventDashboardClient({
                                     )
                                   )
                                 }
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-700 transition hover:border-[#800020] hover:text-[#800020]"
+                                className="inline-flex h-7 items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-2.5 text-xs font-medium text-neutral-600 transition-colors hover:border-[#7a1228] hover:text-[#7a1228]"
                               >
                                 {copiedKey === followCopyKey ? (
                                   <>
-                                    <Check className="h-3.5 w-3.5 text-[#800020]" />
+                                    <Check className="h-3 w-3 text-[#7a1228]" />
                                     คัดลอกแล้ว
                                   </>
                                 ) : (
                                   <>
-                                    <Copy className="h-3.5 w-3.5" />
-                                    Copy ทักตาม
+                                    <Copy className="h-3 w-3" />
+                                    ทักตาม
                                   </>
                                 )}
                               </button>
@@ -773,7 +772,7 @@ export function EventDashboardClient({
                               disabled={isPending}
                               onClick={() => handleToggleGroupActive(row)}
                               title={row.is_active ? `ซ่อน${unit}นี้` : `แสดง${unit}นี้กลับ`}
-                              className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-2 py-1.5 text-xs text-stone-500 transition hover:bg-stone-100 hover:text-stone-800"
+                              className="inline-flex h-7 items-center gap-1 rounded-md border border-neutral-200 bg-white px-2 text-xs text-neutral-400 transition-colors hover:bg-neutral-50 hover:text-neutral-800"
                             >
                               {row.is_active ? (
                                 <EyeOff className="h-3.5 w-3.5" />
@@ -796,96 +795,88 @@ export function EventDashboardClient({
         </div>
       )}
 
-      {/* TAB 2: LINE Message Generator (3 Templates) */}
+      {/* TAB 2: LINE Message Generator */}
       {activeTab === "line" && (
-        <div className="grid gap-6 lg:grid-cols-3">
-          {/* Template 1 */}
-          <div className="flex flex-col rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-            <div className="mb-3 flex items-center justify-between">
+        <div className="grid gap-5 lg:grid-cols-3">
+          <div className="flex flex-col rounded-xl border border-neutral-200/80 bg-white p-5">
+            <div className="mb-3 flex items-center justify-between gap-2">
               <div>
-                <h2 className="font-bold text-stone-900">1. เปิดรับยอด (ประกาศกลุ่ม)</h2>
-                <p className="text-xs text-stone-500">ส่งเข้ากลุ่มรวมทุก{unit}</p>
+                <h2 className="text-sm font-semibold text-neutral-950">1. ประกาศเปิดรับยอด</h2>
+                <p className="text-xs text-neutral-400">ส่งเข้ากลุ่มรวมทุก{unit}</p>
               </div>
               <button
                 type="button"
                 onClick={() => copyText("tpl1", announcementMsg)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#800020] px-3 py-2 text-xs font-semibold text-white hover:bg-[#660019]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#7a1228] px-3 text-xs font-medium text-white hover:bg-[#610d1f]"
               >
-                {copiedKey === "tpl1" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                {copiedKey === "tpl1" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 {copiedKey === "tpl1" ? "คัดลอกแล้ว" : "Copy"}
               </button>
             </div>
             <textarea
               readOnly
               value={announcementMsg}
-              rows={14}
-              className="w-full flex-1 rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs leading-relaxed text-stone-800"
+              rows={13}
+              className="w-full flex-1 rounded-lg border border-neutral-200 bg-neutral-50/70 p-3 text-xs leading-relaxed text-neutral-700 outline-none"
             />
           </div>
 
-          {/* Template 2 */}
-          <div className="flex flex-col rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
+          <div className="flex flex-col rounded-xl border border-neutral-200/80 bg-white p-5">
             <div className="mb-3 flex items-center justify-between gap-2">
               <div>
-                <h2 className="font-bold text-stone-900">2. ทักตามตัวแทน{unit}</h2>
-                <p className="text-xs text-stone-500">ฝังลิงก์ล็อก{unit} `?group=...`</p>
+                <h2 className="text-sm font-semibold text-neutral-950">2. ทักตามตัวแทน{unit}</h2>
+                <p className="text-xs text-neutral-400">ลิงก์ล็อก{unit}อัตโนมัติ</p>
               </div>
               <button
                 type="button"
                 disabled={!followUpMsg}
                 onClick={() => copyText("tpl2", followUpMsg)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#800020] px-3 py-2 text-xs font-semibold text-white hover:bg-[#660019] disabled:opacity-50"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#7a1228] px-3 text-xs font-medium text-white hover:bg-[#610d1f] disabled:opacity-50"
               >
-                {copiedKey === "tpl2" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                {copiedKey === "tpl2" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 {copiedKey === "tpl2" ? "คัดลอกแล้ว" : "Copy"}
               </button>
             </div>
-            <div className="mb-3">
-              <label className="mb-1 block text-xs font-medium text-stone-600">
-                เลือก{unit}ที่จะทักตาม:
-              </label>
-              <select
-                value={selectedGroupRow?.event_group_id ?? ""}
-                onChange={(e) => setSelectedFollowUpGroupId(e.target.value)}
-                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm"
-              >
-                {activeSummaries.map((s) => (
-                  <option key={s.event_group_id} value={s.event_group_id}>
-                    {s.label} ({s.current_headcount} คน)
-                    {s.rep_name ? ` — ${s.rep_name}` : ""}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <select
+              value={selectedGroupRow?.event_group_id ?? ""}
+              onChange={(e) => setSelectedFollowUpGroupId(e.target.value)}
+              className="mb-3 h-9 w-full rounded-lg border border-neutral-200 bg-white px-2.5 text-sm outline-none focus:border-[#7a1228]"
+            >
+              {activeSummaries.map((s) => (
+                <option key={s.event_group_id} value={s.event_group_id}>
+                  {s.label} ({s.current_headcount} คน)
+                  {s.rep_name ? ` — ${s.rep_name}` : ""}
+                </option>
+              ))}
+            </select>
             <textarea
               readOnly
               value={followUpMsg}
-              rows={11}
-              className="w-full flex-1 rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs leading-relaxed text-stone-800"
+              rows={10}
+              className="w-full flex-1 rounded-lg border border-neutral-200 bg-neutral-50/70 p-3 text-xs leading-relaxed text-neutral-700 outline-none"
             />
           </div>
 
-          {/* Template 3 */}
-          <div className="flex flex-col rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-            <div className="mb-3 flex items-center justify-between">
+          <div className="flex flex-col rounded-xl border border-neutral-200/80 bg-white p-5">
+            <div className="mb-3 flex items-center justify-between gap-2">
               <div>
-                <h2 className="font-bold text-stone-900">3. สรุปยอด Real-time</h2>
-                <p className="text-xs text-stone-500">แสดงเฉพาะ{unit}ที่มียอด &gt; 0</p>
+                <h2 className="text-sm font-semibold text-neutral-950">3. สรุปยอด Real-time</h2>
+                <p className="text-xs text-neutral-400">แสดงเฉพาะ{unit}ที่มียอด</p>
               </div>
               <button
                 type="button"
                 onClick={() => copyText("tpl3", summaryMsg)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#800020] px-3 py-2 text-xs font-semibold text-white hover:bg-[#660019]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#7a1228] px-3 text-xs font-medium text-white hover:bg-[#610d1f]"
               >
-                {copiedKey === "tpl3" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                {copiedKey === "tpl3" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 {copiedKey === "tpl3" ? "คัดลอกแล้ว" : "Copy"}
               </button>
             </div>
             <textarea
               readOnly
               value={summaryMsg}
-              rows={14}
-              className="w-full flex-1 rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs leading-relaxed text-stone-800"
+              rows={13}
+              className="w-full flex-1 rounded-lg border border-neutral-200 bg-neutral-50/70 p-3 text-xs leading-relaxed text-neutral-700 outline-none"
             />
           </div>
         </div>
@@ -894,32 +885,31 @@ export function EventDashboardClient({
       {/* TAB 3: Optional Post-Headcount Table Calculator */}
       {activeTab === "tables" && (
         <div className="space-y-5">
-          <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-5">
+          <div className="rounded-xl border border-neutral-200/80 bg-white p-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="flex items-center gap-2 text-base font-bold text-stone-900">
-                  <Calculator className="h-5 w-5 text-[#800020]" />
-                  เครื่องมือคำนวณจัดโต๊ะจากยอดคนปัจจุบัน (ฟีเจอร์เสริม)
+                <h2 className="text-sm font-semibold text-neutral-950">
+                  คำนวณจัดโต๊ะจากยอดผู้เข้าร่วมปัจจุบัน
                 </h2>
-                <p className="mt-1 text-xs text-stone-600">
-                  ปรับลองจำนวนที่นั่งต่อโต๊ะได้อิสระหลังจากทราบยอดผู้เข้าร่วมแล้ว โดยไม่กระทบข้อมูลยอดคนของงาน
+                <p className="mt-0.5 text-xs text-neutral-500">
+                  เครื่องมือเสริมสำหรับทดลองคำนวณจำนวนโต๊ะหลังจากทราบยอดคนแล้ว
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-semibold text-stone-700">จำนวนคนต่อโต๊ะ:</span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="mr-1 text-xs text-neutral-500">คนต่อโต๊ะ:</span>
                 {[8, 10, 12].map((preset) => (
                   <button
                     key={preset}
                     type="button"
                     onClick={() => setCalcSeatsPerTable(preset)}
-                    className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                    className={`h-8 rounded-lg border px-3 text-xs font-medium tabular-nums transition-colors ${
                       calcSeatsPerTable === preset
-                        ? "border-[#800020] bg-[#800020] text-white"
-                        : "border-stone-300 bg-white text-stone-700 hover:border-[#800020]"
+                        ? "border-[#7a1228] bg-[#7a1228] text-white"
+                        : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50"
                     }`}
                   >
-                    {preset} คน
+                    {preset}
                   </button>
                 ))}
                 <input
@@ -934,48 +924,48 @@ export function EventDashboardClient({
                     }
                   }}
                   aria-label="กำหนดจำนวนคนต่อโต๊ะเอง"
-                  className="w-16 rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-center text-sm font-bold text-stone-900 outline-none focus:border-[#800020]"
+                  className="h-8 w-14 rounded-lg border border-neutral-200 bg-white text-center text-xs font-semibold tabular-nums text-neutral-950 outline-none focus:border-[#7a1228]"
                 />
               </div>
             </div>
 
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-stone-200 bg-white p-4">
-                <p className="text-xs text-stone-500">ประมาณการโต๊ะรวม ({calcSeatsPerTable} คน/โต๊ะ)</p>
-                <p className="mt-1 text-2xl font-extrabold text-[#800020]">
+            <div className="mt-5 grid divide-y divide-neutral-100 rounded-lg border border-neutral-200/70 bg-neutral-50/50 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+              <div className="p-4">
+                <p className="text-xs text-neutral-500">ประมาณการโต๊ะรวม</p>
+                <p className="mt-1 text-2xl font-semibold tabular-nums text-[#7a1228]">
                   {overview.combinedTablesCeil === overview.perGroupTablesCeil
                     ? `${overview.combinedTablesCeil}`
                     : `${overview.combinedTablesCeil}–${overview.perGroupTablesCeil}`}{" "}
-                  <span className="text-sm font-normal text-stone-500">โต๊ะ</span>
+                  <span className="text-xs font-normal text-neutral-400">โต๊ะ</span>
                 </p>
               </div>
-              <div className="rounded-xl border border-stone-200 bg-white p-4">
-                <p className="text-xs text-stone-500">โต๊ะเต็มแยกตาม{unit}</p>
-                <p className="mt-1 text-2xl font-bold text-stone-900">
+              <div className="p-4">
+                <p className="text-xs text-neutral-500">โต๊ะเต็มแยกตาม{unit}</p>
+                <p className="mt-1 text-2xl font-semibold tabular-nums text-neutral-950">
                   {overview.dedicatedFullTables}{" "}
-                  <span className="text-sm font-normal text-stone-500">โต๊ะ</span>
+                  <span className="text-xs font-normal text-neutral-400">โต๊ะ</span>
                 </p>
               </div>
-              <div className="rounded-xl border border-stone-200 bg-white p-4">
-                <p className="text-xs text-stone-500">เศษที่นั่งรวม (สำหรับจัดนั่งรวม)</p>
-                <p className="mt-1 text-2xl font-bold text-amber-700">
+              <div className="p-4">
+                <p className="text-xs text-neutral-500">เศษที่นั่งรวม</p>
+                <p className="mt-1 text-2xl font-semibold tabular-nums text-neutral-950">
                   {overview.totalRemainderSeats}{" "}
-                  <span className="text-sm font-normal text-stone-500">คน</span>
+                  <span className="text-xs font-normal text-neutral-400">คน</span>
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-stone-200 bg-white shadow-xs">
-            <div className="flex items-center justify-between border-b border-stone-100 px-5 py-3.5">
-              <h3 className="text-sm font-bold text-stone-900">
-                รายละเอียดการจัดโต๊ะเฉพาะ{unit}ที่มียอด ({activeRespondedGroups.length} {unit})
+          <div className="overflow-hidden rounded-xl border border-neutral-200/80 bg-white">
+            <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-3.5">
+              <h3 className="text-sm font-semibold text-neutral-900">
+                แยกตาม{unit}ที่มียอด ({activeRespondedGroups.length})
               </h3>
               <button
                 type="button"
                 disabled={activeRespondedGroups.length === 0}
                 onClick={() => copyText("table-plan", tablePlanCopyText)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#800020] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#660019] disabled:opacity-50"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#7a1228] px-3 text-xs font-medium text-white hover:bg-[#610d1f] disabled:opacity-50"
               >
                 {copiedKey === "table-plan" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 {copiedKey === "table-plan" ? "คัดลอกแล้ว" : "Copy สรุปโต๊ะ"}
@@ -983,38 +973,36 @@ export function EventDashboardClient({
             </div>
 
             {activeRespondedGroups.length === 0 ? (
-              <div className="p-10 text-center text-sm text-stone-500">
-                ยังไม่มี{unit}ที่แจ้งยอดเข้ามา จึงยังไม่มีข้อมูลสำหรับคำนวณโต๊ะ
+              <div className="p-10 text-center text-sm text-neutral-400">
+                ยังไม่มี{unit}ที่แจ้งยอดเข้ามา
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-stone-200 bg-stone-50 text-xs text-stone-500">
+                  <thead className="border-b border-neutral-200/80 bg-neutral-50/70 text-xs font-medium text-neutral-500">
                     <tr>
                       <th className="px-4 py-3">{unit}</th>
                       <th className="px-4 py-3">จำนวนคน</th>
-                      <th className="px-4 py-3">โต๊ะเต็ม ({calcSeatsPerTable} คน)</th>
-                      <th className="px-4 py-3">เศษที่นั่ง</th>
+                      <th className="px-4 py-3">โต๊ะเต็ม</th>
+                      <th className="px-4 py-3">เศษ</th>
                       <th className="px-4 py-3">สรุป</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-100">
+                  <tbody className="divide-y divide-neutral-100">
                     {activeRespondedGroups.map((row) => {
                       const calc = calculateTables(row.current_headcount, calcSeatsPerTable);
                       return (
-                        <tr key={row.event_group_id}>
-                          <td className="px-4 py-3 font-bold text-stone-900">{row.label}</td>
-                          <td className="px-4 py-3 font-semibold text-stone-800">
+                        <tr key={row.event_group_id} className="hover:bg-neutral-50/60">
+                          <td className="px-4 py-3 font-medium text-neutral-950">{row.label}</td>
+                          <td className="px-4 py-3 tabular-nums text-neutral-700">
                             {row.current_headcount.toLocaleString("th-TH")} คน
                           </td>
-                          <td className="px-4 py-3 text-stone-700">{calc.fullTables} โต๊ะ</td>
-                          <td className="px-4 py-3 text-amber-700">
-                            {calc.remainder > 0 ? `${calc.remainder} คน` : "-"}
+                          <td className="px-4 py-3 tabular-nums text-neutral-600">{calc.fullTables}</td>
+                          <td className="px-4 py-3 tabular-nums text-neutral-500">
+                            {calc.remainder > 0 ? `${calc.remainder} คน` : "—"}
                           </td>
-                          <td className="px-4 py-3">
-                            <span className="inline-flex rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-semibold text-[#800020]">
-                              {calc.displayText}
-                            </span>
+                          <td className="px-4 py-3 text-xs font-medium text-[#7a1228]">
+                            {calc.displayText}
                           </td>
                         </tr>
                       );
@@ -1029,24 +1017,24 @@ export function EventDashboardClient({
 
       {/* TAB 4: Audit Log & Undo */}
       {activeTab === "audit" && (
-        <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-xs">
+        <div className="overflow-x-auto rounded-xl border border-neutral-200/80 bg-white">
           {auditLogs.length === 0 ? (
-            <div className="p-10 text-center text-sm text-stone-500">
+            <div className="p-12 text-center text-sm text-neutral-400">
               ยังไม่มีประวัติการแจ้งยอดในงานนี้
             </div>
           ) : (
-            <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase text-stone-500">
+            <table className="w-full min-w-[740px] text-left text-sm">
+              <thead className="border-b border-neutral-200/80 bg-neutral-50/70 text-xs font-medium text-neutral-500">
                 <tr>
                   <th className="px-4 py-3">เวลา</th>
                   <th className="px-4 py-3">{unit}</th>
                   <th className="px-4 py-3">การเปลี่ยนแปลง</th>
-                  <th className="px-4 py-3">ผู้แจ้ง / ช่องทาง</th>
+                  <th className="px-4 py-3">ผู้แจ้ง</th>
                   <th className="px-4 py-3">หมายเหตุ</th>
                   <th className="px-4 py-3 text-right">ย้อนกลับ</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-neutral-100">
                 {auditLogs.map((log) => {
                   const prevTotal = Math.max(0, log.resulting_total - log.delta);
                   const isLatestForGroup =
@@ -1055,52 +1043,39 @@ export function EventDashboardClient({
                     groupMap.get(log.event_group_id)?.label ?? "-";
 
                   return (
-                    <tr key={log.id}>
-                      <td className="whitespace-nowrap px-4 py-3 text-xs text-stone-500">
+                    <tr key={log.id} className="hover:bg-neutral-50/60">
+                      <td className="whitespace-nowrap px-4 py-3 text-xs tabular-nums text-neutral-400">
                         {formatThaiDateTime(log.created_at)}
                       </td>
-                      <td className="px-4 py-3 font-bold text-stone-900">
+                      <td className="px-4 py-3 font-medium text-neutral-950">
                         {grpLabel}
                       </td>
-                      <td className="px-4 py-3">
-                        <span className="text-stone-500">{prevTotal}</span>
-                        <span className="mx-1.5 text-stone-400">→</span>
-                        <span className="font-bold text-stone-900">
+                      <td className="px-4 py-3 tabular-nums">
+                        <span className="text-neutral-400">{prevTotal}</span>
+                        <span className="mx-1.5 text-neutral-300">→</span>
+                        <span className="font-semibold text-neutral-950">
                           {log.resulting_total} คน
                         </span>
                         <span
-                          className={`ml-2 rounded px-1.5 py-0.5 text-xs font-semibold ${
+                          className={`ml-2 text-xs font-medium ${
                             log.delta > 0
-                              ? "bg-rose-50 text-[#800020]"
-                              : log.delta < 0
-                                ? "bg-amber-50 text-amber-800"
-                                : "bg-stone-100 text-stone-600"
+                              ? "text-[#7a1228]"
+                              : "text-neutral-500"
                           }`}
                         >
-                          {log.delta > 0 ? `+${log.delta}` : log.delta}
+                          ({log.delta > 0 ? `+${log.delta}` : log.delta})
                         </span>
                       </td>
                       <td className="px-4 py-3 text-xs">
-                        <span
-                          className={`mr-1.5 inline-flex rounded-full px-2 py-0.5 font-semibold ${
-                            log.source === "staff"
-                              ? "bg-amber-50 text-amber-900"
-                              : "bg-stone-100 text-stone-700"
-                          }`}
-                        >
+                        <span className="mr-1.5 rounded bg-neutral-100 px-1.5 py-0.5 font-medium text-neutral-600">
                           {log.source === "staff" ? "เจ้าหน้าที่" : "สมาชิก"}
                         </span>
-                        <span className="font-medium text-stone-800">
-                          {log.reporter_name ?? "-"}
+                        <span className="text-neutral-800">
+                          {log.reporter_name ?? "—"}
                         </span>
-                        {log.reporter_phone && (
-                          <span className="ml-1 text-stone-500">
-                            ({log.reporter_phone})
-                          </span>
-                        )}
                       </td>
-                      <td className="max-w-[200px] truncate px-4 py-3 text-xs text-stone-600">
-                        {log.note ?? "-"}
+                      <td className="max-w-[200px] truncate px-4 py-3 text-xs text-neutral-500">
+                        {log.note ?? "—"}
                       </td>
                       <td className="px-4 py-3 text-right">
                         {isLatestForGroup ? (
@@ -1108,13 +1083,13 @@ export function EventDashboardClient({
                             type="button"
                             disabled={isPending}
                             onClick={() => handleRevert(log)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-50"
+                            className="inline-flex h-7 items-center gap-1 rounded-md border border-neutral-200 bg-white px-2.5 text-xs font-medium text-neutral-600 hover:border-[#7a1228] hover:text-[#7a1228] disabled:opacity-50"
                           >
-                            <RotateCcw className="h-3.5 w-3.5" />
+                            <RotateCcw className="h-3 w-3" />
                             Revert
                           </button>
                         ) : (
-                          <span className="text-xs text-stone-300">-</span>
+                          <span className="text-xs text-neutral-300">—</span>
                         )}
                       </td>
                     </tr>
@@ -1129,49 +1104,49 @@ export function EventDashboardClient({
       {/* TAB 5: Feedback */}
       {activeTab === "feedback" && (
         <div className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-stone-200 bg-white p-4">
-              <p className="text-xs font-medium text-stone-500">😊 ง่ายมาก</p>
-              <p className="mt-1 text-2xl font-bold text-[#800020]">
+          <div className="grid divide-y divide-neutral-200/80 overflow-hidden rounded-xl border border-neutral-200/80 bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="p-4">
+              <p className="text-xs text-neutral-500">ง่ายมาก</p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums text-[#7a1228]">
                 {feedbackCounts.easy}
               </p>
             </div>
-            <div className="rounded-2xl border border-stone-200 bg-white p-4">
-              <p className="text-xs font-medium text-stone-500">🙂 พอใช้ได้</p>
-              <p className="mt-1 text-2xl font-bold text-stone-900">
+            <div className="p-4">
+              <p className="text-xs text-neutral-500">พอใช้ได้</p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums text-neutral-950">
                 {feedbackCounts.ok}
               </p>
             </div>
-            <div className="rounded-2xl border border-stone-200 bg-white p-4">
-              <p className="text-xs font-medium text-stone-500">😕 งงตรงไหน</p>
-              <p className="mt-1 text-2xl font-bold text-amber-700">
+            <div className="p-4">
+              <p className="text-xs text-neutral-500">ยังงงอยู่</p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums text-neutral-500">
                 {feedbackCounts.hard}
               </p>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-stone-200 bg-white shadow-xs">
+          <div className="rounded-xl border border-neutral-200/80 bg-white">
             {feedbacks.length === 0 ? (
-              <div className="p-10 text-center text-sm text-stone-500">
+              <div className="p-12 text-center text-sm text-neutral-400">
                 ยังไม่มีข้อเสนอแนะสำหรับงานนี้
               </div>
             ) : (
-              <ul className="divide-y divide-stone-100">
+              <ul className="divide-y divide-neutral-100">
                 {feedbacks.map((f) => (
                   <li key={f.id} className="flex items-start justify-between gap-4 px-5 py-3.5">
                     <div>
-                      <span className="text-sm font-semibold text-stone-900">
+                      <span className="text-sm font-medium text-neutral-900">
                         {f.rating === "easy"
-                          ? "😊 ง่ายมาก"
+                          ? "ง่ายมาก"
                           : f.rating === "ok"
-                            ? "🙂 พอใช้ได้"
-                            : "😕 งงตรงไหน"}
+                            ? "พอใช้ได้"
+                            : "ยังงงอยู่"}
                       </span>
                       {f.comment && (
-                        <p className="mt-1 text-sm text-stone-600">{f.comment}</p>
+                        <p className="mt-0.5 text-sm text-neutral-500">{f.comment}</p>
                       )}
                     </div>
-                    <span className="whitespace-nowrap text-xs text-stone-400">
+                    <span className="whitespace-nowrap text-xs tabular-nums text-neutral-400">
                       {formatThaiDateTime(f.created_at)}
                     </span>
                   </li>

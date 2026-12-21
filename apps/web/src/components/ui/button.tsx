@@ -4,24 +4,24 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/30",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-xs hover:bg-[#660019]",
-        destructive: "bg-destructive text-destructive-foreground shadow-xs hover:bg-red-700",
+        default: "bg-primary text-primary-foreground shadow-2xs hover:bg-[#610d1f]",
+        destructive: "bg-destructive text-destructive-foreground shadow-2xs hover:bg-red-700",
         outline:
-          "border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground",
+          "border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 hover:text-neutral-950",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-xs hover:bg-stone-200/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
+          "bg-neutral-100 text-neutral-800 hover:bg-neutral-200/80",
+        ghost: "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-8 rounded-lg px-3 text-xs",
-        lg: "h-12 rounded-xl px-6 text-base",
-        icon: "size-9",
+        default: "h-9 px-3.5 py-2",
+        sm: "h-8 rounded-md px-2.5 text-xs",
+        lg: "h-11 rounded-xl px-5 text-sm font-semibold",
+        icon: "size-8",
       },
     },
     defaultVariants: {

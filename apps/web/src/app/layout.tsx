@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
-import { Noto_Sans_Thai } from "next/font/google";
+import { Inter, Noto_Sans_Thai } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 const notoSansThai = Noto_Sans_Thai({
   subsets: ["thai", "latin"],
@@ -11,8 +18,9 @@ const notoSansThai = Noto_Sans_Thai({
 });
 
 export const metadata: Metadata = {
-  title: "เช็กยอดผู้เข้าร่วมงาน — ระบบแจ้งจำนวนผู้เข้าร่วมแต่ละกลุ่ม",
-  description: "เช็กยอดจำนวนผู้เข้าร่วมงานของแต่ละกลุ่มหรือรุ่นได้อย่างสะดวก รวดเร็ว ไม่ต้องล็อกอิน",
+  title: "check-yod — เช็กยอดผู้เข้าร่วมงาน",
+  description:
+    "ระบบเช็กยอดจำนวนผู้เข้าร่วมงานแยกตามกลุ่มหรือรุ่น สะดวก รวดเร็ว ไม่ต้องล็อกอิน",
 };
 
 export default function RootLayout({
@@ -21,10 +29,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="th" className={notoSansThai.variable}>
-      <body className="min-h-screen bg-[#faf8f6] text-stone-900 antialiased">
+    <html lang="th" className={`${inter.variable} ${notoSansThai.variable}`}>
+      <body className="min-h-screen bg-[#fafafa] text-neutral-950 antialiased selection:bg-[#7a1228]/15 selection:text-[#7a1228]">
         {children}
-        <Toaster richColors position="top-right" />
+        <Toaster position="top-right" />
       </body>
     </html>
   );

@@ -228,62 +228,56 @@ function EventFormDialog({
           </div>
 
           {/* Group Configuration Section */}
-          <div className="space-y-3.5 rounded-2xl border border-rose-200 bg-rose-50/40 p-4">
+          <div className="space-y-3.5 rounded-xl border border-neutral-200 bg-neutral-50/60 p-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="flex items-center gap-1.5 text-sm font-bold text-[#800020]">
-                <Layers className="h-4 w-4 text-[#800020]" />
+              <p className="flex items-center gap-1.5 text-sm font-semibold text-neutral-900">
+                <Layers className="h-4 w-4 text-[#7a1228]" strokeWidth={1.75} />
                 ตั้งค่ากลุ่มสำหรับงานนี้
               </p>
               {!editingEvent && (
-                <span className="text-xs text-stone-500">ปรับเพิ่ม/ซ่อนในแดชบอร์ดทีหลังได้</span>
+                <span className="text-xs text-neutral-400">ปรับเพิ่ม/ซ่อนทีหลังได้</span>
               )}
             </div>
 
             {!editingEvent && (
               <>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 rounded-lg bg-neutral-200/60 p-0.5">
                   <button
                     type="button"
                     disabled={isPending || templates.length === 0}
                     onClick={() => setGroupSourceMode("template")}
-                    className={`rounded-xl border p-2.5 text-left text-xs transition ${
+                    className={`rounded-md py-1.5 text-xs font-medium transition-all ${
                       groupSourceMode === "template"
-                        ? "border-[#800020] bg-white font-semibold text-[#800020] shadow-xs"
-                        : "border-stone-200 bg-white/70 text-stone-600 hover:bg-white disabled:opacity-50"
+                        ? "bg-white text-neutral-950 shadow-2xs"
+                        : "text-neutral-500 hover:text-neutral-900 disabled:opacity-50"
                     }`}
                   >
-                    <div className="font-bold">ใช้ชุดกลุ่มกลาง</div>
-                    <div className="mt-0.5 text-[11px] text-stone-500">
-                      คัดลอกจาก Template ที่ตั้งไว้
-                    </div>
+                    ใช้ชุดกลุ่มกลาง
                   </button>
 
                   <button
                     type="button"
                     disabled={isPending}
                     onClick={() => setGroupSourceMode("custom")}
-                    className={`rounded-xl border p-2.5 text-left text-xs transition ${
+                    className={`rounded-md py-1.5 text-xs font-medium transition-all ${
                       groupSourceMode === "custom"
-                        ? "border-[#800020] bg-white font-semibold text-[#800020] shadow-xs"
-                        : "border-stone-200 bg-white/70 text-stone-600 hover:bg-white"
+                        ? "bg-white text-neutral-950 shadow-2xs"
+                        : "text-neutral-500 hover:text-neutral-900"
                     }`}
                   >
-                    <div className="font-bold">กำหนดกลุ่มเองทันที</div>
-                    <div className="mt-0.5 text-[11px] text-stone-500">
-                      พิมพ์รายชื่อกลุ่มเฉพาะงานนี้
-                    </div>
+                    กำหนดกลุ่มเอง
                   </button>
                 </div>
 
                 {groupSourceMode === "template" && templates.length > 0 ? (
                   <div className="space-y-1.5">
-                    <Label htmlFor="event-template">เลือกชุดกลุ่มกลาง</Label>
+                    <Label htmlFor="event-template">ชุดกลุ่มกลาง</Label>
                     <select
                       id="event-template"
                       disabled={isPending}
                       value={templateId}
                       onChange={(e) => handleTemplateChange(e.target.value)}
-                      className="flex h-10 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#800020]"
+                      className="flex h-9 w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm outline-none focus:border-[#7a1228]"
                     >
                       {templates.map((t) => (
                         <option key={t.id} value={t.id}>
@@ -295,7 +289,7 @@ function EventFormDialog({
                 ) : (
                   <div className="space-y-1.5">
                     <Label htmlFor="event-custom-groups">
-                      รายชื่อกลุ่ม (พิมพ์บรรทัดละ 1 กลุ่ม)
+                      รายชื่อกลุ่ม (บรรทัดละ 1 กลุ่ม)
                     </Label>
                     <Textarea
                       id="event-custom-groups"
@@ -312,25 +306,25 @@ function EventFormDialog({
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="event-unit-label">คำเรียกหน่วยกลุ่ม (แสดงในฟอร์มและ LINE)</Label>
-              <div className="flex flex-wrap items-center gap-2">
+              <Label htmlFor="event-unit-label">คำเรียกหน่วยกลุ่ม</Label>
+              <div className="flex flex-wrap items-center gap-1.5">
                 <Input
                   id="event-unit-label"
                   disabled={isPending}
                   value={groupUnitLabel}
                   onChange={(e) => setGroupUnitLabel(e.target.value)}
                   placeholder="เช่น รุ่น, แผนก, กลุ่ม"
-                  className="w-36 bg-white font-semibold"
+                  className="w-32 bg-white font-medium"
                 />
                 {UNIT_PRESETS.map((preset) => (
                   <button
                     key={preset}
                     type="button"
                     onClick={() => setGroupUnitLabel(preset)}
-                    className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                    className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                       groupUnitLabel === preset
-                        ? "border-[#800020] bg-[#800020] text-white"
-                        : "border-stone-200 bg-white text-stone-600 hover:border-stone-300"
+                        ? "border-[#7a1228] bg-[#7a1228] text-white"
+                        : "border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50"
                     }`}
                   >
                     {preset}
@@ -483,14 +477,14 @@ export function EventsManager({
 
       {events.length === 0 ? (
         <Card className="border-dashed">
-          <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-[#800020]">
-              <Calendar className="h-6 w-6" />
+          <CardContent className="flex flex-col items-center justify-center py-14 text-center">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fdf2f4] text-[#7a1228]">
+              <Calendar className="h-5 w-5" strokeWidth={1.75} />
             </div>
-            <h2 className="mt-4 text-base font-bold text-stone-900">
+            <h2 className="mt-4 text-sm font-semibold text-neutral-900">
               ยังไม่มีงานในระบบ
             </h2>
-            <p className="mt-1 max-w-sm text-sm text-stone-500">
+            <p className="mt-1 max-w-xs text-sm text-neutral-500">
               เริ่มสร้างงานแรกเพื่อเปิดรับแจ้งยอดจำนวนผู้เข้าร่วมของแต่ละกลุ่ม
             </p>
             <Button onClick={openCreateDialog} className="mt-5">
@@ -508,22 +502,28 @@ export function EventsManager({
             return (
               <Card
                 key={event.id}
-                className="flex flex-col justify-between transition hover:border-rose-200"
+                className="flex flex-col justify-between transition-colors hover:border-neutral-300"
               >
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge variant={isOpen ? "success" : "warning"}>
-                          {isOpen ? "● เปิดรับยอด" : "● ปิดรับยอดแล้ว"}
-                        </Badge>
-                        <Badge variant="gold">
-                          หน่วย: {event.group_unit_label || "กลุ่ม"}
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="inline-flex items-center gap-1.5 font-medium text-neutral-700">
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              isOpen ? "bg-emerald-500" : "bg-amber-500"
+                            }`}
+                          />
+                          {isOpen ? "เปิดรับยอด" : "ปิดรับยอดแล้ว"}
+                        </span>
+                        <span className="text-neutral-300">·</span>
+                        <Badge variant="secondary">
+                          {event.group_unit_label || "กลุ่ม"}
                         </Badge>
                       </div>
-                      <CardTitle className="mt-2.5 truncate">{event.title}</CardTitle>
-                      <CardDescription className="mt-1 flex items-center gap-1 font-mono text-xs">
-                        <Link2 className="h-3.5 w-3.5 shrink-0" />
+                      <CardTitle className="mt-2 truncate">{event.title}</CardTitle>
+                      <CardDescription className="mt-0.5 flex items-center gap-1 font-mono text-xs text-neutral-400">
+                        <Link2 className="h-3 w-3 shrink-0" />
                         <span className="truncate">/e/{event.slug}</span>
                       </CardDescription>
                     </div>
@@ -535,29 +535,29 @@ export function EventsManager({
                       onClick={() => openEditDialog(event)}
                       title="แก้ไขข้อมูลงาน"
                     >
-                      <Pencil className="h-4 w-4 text-stone-500" />
+                      <Pencil className="h-3.5 w-3.5 text-neutral-400" />
                     </Button>
                   </div>
                 </CardHeader>
 
-                <CardContent className="space-y-2 text-sm text-stone-600">
+                <CardContent className="space-y-1.5 text-sm text-neutral-500">
                   <p className="flex items-center gap-2">
-                    <Calendar className="h-4 w-4 shrink-0 text-[#800020]" />
+                    <Calendar className="h-3.5 w-3.5 shrink-0 text-neutral-400" strokeWidth={1.75} />
                     <span>{formatEventDate(event.event_date)}</span>
                   </p>
                   <p className="flex items-center gap-2">
-                    <MapPin className="h-4 w-4 shrink-0 text-amber-600" />
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-neutral-400" strokeWidth={1.75} />
                     <span>{event.venue}</span>
                   </p>
                   {event.staff_contact && (
                     <p className="flex items-center gap-2">
-                      <Phone className="h-4 w-4 shrink-0 text-stone-400" />
-                      <span>ติดต่อ: {event.staff_contact}</span>
+                      <Phone className="h-3.5 w-3.5 shrink-0 text-neutral-400" strokeWidth={1.75} />
+                      <span>{event.staff_contact}</span>
                     </p>
                   )}
                   {event.description && (
-                    <p className="flex items-start gap-2 pt-1 text-xs text-stone-500">
-                      <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-stone-400" />
+                    <p className="flex items-start gap-2 pt-1 text-xs text-neutral-400">
+                      <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
                       <span className="line-clamp-2 whitespace-pre-line">
                         {event.description}
                       </span>
@@ -568,13 +568,13 @@ export function EventsManager({
                 <CardFooter className="flex-wrap">
                   <Button asChild variant="default" className="flex-1">
                     <Link href={`/admin/events/${event.id}`}>
-                      เปิดแดชบอร์ดเช็กยอด
+                      เปิดแดชบอร์ด
                     </Link>
                   </Button>
 
                   <Button asChild variant="outline" size="default">
                     <Link href={`/e/${event.slug}`} target="_blank">
-                      <ExternalLink className="h-4 w-4" />
+                      <ExternalLink className="h-3.5 w-3.5" />
                       ฟอร์ม
                     </Link>
                   </Button>
@@ -584,16 +584,11 @@ export function EventsManager({
                     variant="outline"
                     disabled={isRowToggling}
                     onClick={() => handleToggleStatus(event)}
-                    className={
-                      isOpen
-                        ? "border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 hover:text-amber-950"
-                        : "border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 hover:text-emerald-950"
-                    }
                   >
                     {isRowToggling ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
-                      <Power className="h-4 w-4" />
+                      <Power className="h-3.5 w-3.5" />
                     )}
                     {isOpen ? "ปิดรับยอด" : "เปิดรับยอด"}
                   </Button>

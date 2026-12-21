@@ -5,7 +5,7 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "rounded-2xl border border-border bg-card text-card-foreground shadow-xs",
+        "rounded-xl border border-neutral-200/80 bg-white text-card-foreground shadow-[0_1px_2px_rgba(0,0,0,0.02)]",
         className
       )}
       {...props}
@@ -14,20 +14,20 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("flex flex-col space-y-1.5 p-5", className)} {...props} />;
+  return <div className={cn("flex flex-col space-y-1 p-5", className)} {...props} />;
 }
 
 function CardTitle({ className, ...props }: React.ComponentProps<"h3">) {
   return (
     <h3
-      className={cn("text-lg font-bold leading-snug tracking-tight text-slate-900", className)}
+      className={cn("text-base font-semibold leading-snug tracking-[-0.015em] text-neutral-950", className)}
       {...props}
     />
   );
 }
 
 function CardDescription({ className, ...props }: React.ComponentProps<"p">) {
-  return <p className={cn("text-sm text-muted-foreground", className)} {...props} />;
+  return <p className={cn("text-sm text-neutral-500", className)} {...props} />;
 }
 
 function CardContent({ className, ...props }: React.ComponentProps<"div">) {
@@ -37,7 +37,7 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
 function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      className={cn("flex items-center gap-2 border-t border-slate-100 p-4", className)}
+      className={cn("flex items-center gap-2 border-t border-neutral-100 px-5 py-3.5", className)}
       {...props}
     />
   );

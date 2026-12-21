@@ -15,8 +15,6 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --color-gold: var(--gold);
-  --color-gold-soft: var(--gold-soft);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
@@ -29,44 +27,49 @@
 }
 
 :root {
-  /* Warm Ivory / Stone neutral canvas */
-  --background: #faf8f6;
-  --foreground: #1c1917;
+  /* 90% Clean Neutral Canvas */
+  --background: #fafafa;
+  --foreground: #141414;
   --card: #ffffff;
-  --card-foreground: #1c1917;
+  --card-foreground: #141414;
   --popover: #ffffff;
-  --popover-foreground: #1c1917;
+  --popover-foreground: #141414;
 
-  /* Primary: สีเลือดหมู (Rich Maroon / Burgundy) */
-  --primary: #800020;
+  /* 10% Primary: สีเลือดหมู (Deep Maroon) */
+  --primary: #7a1228;
   --primary-foreground: #ffffff;
 
-  /* Secondary: Warm Cream / Stone */
-  --secondary: #f5f0ec;
-  --secondary-foreground: #292524;
+  /* Quiet Neutrals */
+  --secondary: #f4f4f5;
+  --secondary-foreground: #27272a;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
 
-  --muted: #f5f0ec;
-  --muted-foreground: #78716c;
-
-  /* Soft Blush / Maroon tint for hover & highlights */
+  /* Subtle Maroon Tint for selected/hover surfaces */
   --accent: #fdf2f4;
-  --accent-foreground: #800020;
-
-  /* Complementary Pairing: ทองอุ่น (Warm Antique Gold) */
-  --gold: #b8860b;
-  --gold-soft: #fef6e4;
+  --accent-foreground: #7a1228;
 
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --border: #e7e0da;
-  --input: #d6ccc4;
-  --ring: #800020;
-  --radius: 0.75rem;
+
+  /* Crisp hairline borders */
+  --border: #e5e5e5;
+  --input: #d4d4d8;
+  --ring: #7a1228;
+  --radius: 0.625rem;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-noto-sans-thai), "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+  font-family:
+    var(--font-inter),
+    var(--font-noto-sans-thai),
+    "Noto Sans Thai",
+    system-ui,
+    -apple-system,
+    sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }

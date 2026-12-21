@@ -90,7 +90,8 @@ export default async function PublicEventPage({
     : null;
 
   return (
-    <main className="min-h-screen bg-[#faf8f6] pb-12">
+    <main className="min-h-screen bg-[#fafafa] pb-16">
+      <div className="h-0.5 w-full bg-[#7a1228]" />
       <PublicEventForm
         event={event}
         groups={groups}

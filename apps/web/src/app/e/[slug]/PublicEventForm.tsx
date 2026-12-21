@@ -2,17 +2,17 @@
 
 import { useMemo, useState, useTransition } from "react";
 import {
-  CheckCircle2,
+  Check,
   Minus,
   Plus,
   Phone,
   CalendarDays,
   MapPin,
-  Users,
   AlertCircle,
   RotateCcw,
   Loader2,
   Search,
+  ChevronRight,
 } from "lucide-react";
 import { formatEventDate } from "@check-yod/core";
 import type { EventRow } from "@check-yod/db";
@@ -148,7 +148,7 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
       return;
     }
     if (displayedGroups.length === 0) {
-      setError(`ไม่พบ${unit} "${searchQuery.trim()}" ในงานนี้ กรุณาลองค้นหาใหม่`);
+      setError(`ไม่พบ${unit} "${searchQuery.trim()}" ในงานนี้`);
     }
   }
 
@@ -217,21 +217,21 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
   // 1. Cutoff State (Event Closed)
   if (event.status === "closed") {
     return (
-      <div className="mx-auto max-w-xl px-4 py-8">
+      <div className="mx-auto max-w-lg px-5 pt-10">
         <EventHeader event={event} />
-        <div className="mt-6 rounded-3xl border-2 border-amber-300 bg-amber-50 p-7 text-center shadow-sm">
-          <AlertCircle className="mx-auto h-12 w-12 text-amber-700" />
-          <h2 className="mt-4 text-2xl font-bold text-stone-900">
+        <div className="mt-8 rounded-2xl border border-neutral-200/80 bg-white p-7 text-center">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-amber-50 text-amber-700">
+            <AlertCircle className="h-5 w-5" strokeWidth={1.75} />
+          </div>
+          <h2 className="mt-4 text-xl font-semibold tracking-tight text-neutral-950">
             ปิดรับแจ้งยอดออนไลน์แล้ว
           </h2>
-          <p className="mt-3 text-xl leading-relaxed text-stone-800">
-            {event.staff_contact
-              ? "หากต้องการเพิ่มหรือเปลี่ยนแปลงจำนวนผู้เข้าร่วม กรุณาติดต่อเจ้าหน้าที่โดยตรงที่"
-              : "หากต้องการเพิ่มหรือเปลี่ยนแปลงจำนวนผู้เข้าร่วม กรุณาติดต่อเจ้าหน้าที่โดยตรง"}
+          <p className="mt-2 text-base leading-relaxed text-neutral-500">
+            หากต้องการเพิ่มหรือเปลี่ยนแปลงจำนวนผู้เข้าร่วม กรุณาติดต่อเจ้าหน้าที่โดยตรง
           </p>
           {event.staff_contact && (
-            <div className="mt-5 inline-flex items-center gap-2.5 rounded-2xl bg-white px-6 py-4 text-xl font-bold text-[#800020] shadow-sm">
-              <Phone className="h-6 w-6 shrink-0" />
+            <div className="mt-5 inline-flex items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-2.5 text-base font-medium text-neutral-900">
+              <Phone className="h-4 w-4 text-[#7a1228]" strokeWidth={1.75} />
               <span>{event.staff_contact}</span>
             </div>
           )}
@@ -240,27 +240,30 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
     );
   }
 
-  // 2. Success Screen + 1-Line Feedback
+  // 2. Success Screen + Minimal Feedback
   if (submittedResult) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-8">
+      <div className="mx-auto max-w-lg px-5 pt-10">
         <EventHeader event={event} />
 
-        <div className="mt-6 rounded-3xl border-2 border-[#800020] bg-white p-7 text-center shadow-md">
-          <CheckCircle2 className="mx-auto h-16 w-16 text-[#800020]" />
-          <h2 className="mt-4 text-2xl font-bold text-stone-900">
-            บันทึกยอดเรียบร้อยแล้วครับ!
+        <div className="mt-8 rounded-2xl border border-neutral-200/80 bg-white p-7 text-center shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#fdf2f4] text-[#7a1228]">
+            <Check className="h-6 w-6" strokeWidth={2.25} />
+          </div>
+          <h2 className="mt-4 text-xl font-semibold tracking-tight text-neutral-950">
+            บันทึกยอดเรียบร้อยแล้ว
           </h2>
-          <p className="mt-3 text-xl text-stone-700">
+          <p className="mt-1.5 text-sm text-neutral-500">
             ยอดผู้เข้าร่วมล่าสุดของ{" "}
-            <span className="font-bold text-stone-900">
+            <span className="font-semibold text-neutral-900">
               {submittedResult.groupLabel}
             </span>
           </p>
 
-          <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-6 py-5">
-            <p className="text-4xl font-extrabold text-[#800020]">
-              {submittedResult.resultingTotal.toLocaleString("th-TH")} คน
+          <div className="mt-5 rounded-xl bg-neutral-50 px-6 py-5">
+            <p className="text-4xl font-semibold tabular-nums tracking-tight text-[#7a1228]">
+              {submittedResult.resultingTotal.toLocaleString("th-TH")}{" "}
+              <span className="text-lg font-normal text-neutral-500">คน</span>
             </p>
           </div>
 
@@ -275,30 +278,30 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
               setFeedbackComment("");
               setFeedbackSent(false);
             }}
-            className="mt-6 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-stone-300 bg-white px-5 py-3 text-lg font-bold text-stone-800 transition hover:border-[#800020] hover:bg-rose-50 hover:text-[#800020]"
+            className="mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-700 transition-colors hover:border-neutral-300 hover:bg-neutral-50"
           >
-            <RotateCcw className="h-5 w-5" />
+            <RotateCcw className="h-4 w-4" strokeWidth={1.75} />
             แจ้งยอดเพิ่ม หรือ แก้ไขอีกครั้ง
           </button>
         </div>
 
-        {/* 1-Line Feedback Box */}
-        <div className="mt-6 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+        {/* Minimal Feedback */}
+        <div className="mt-4 rounded-2xl border border-neutral-200/80 bg-white p-5">
           {feedbackSent ? (
-            <p className="text-center text-lg font-semibold text-[#800020]">
-              🙏 ขอบคุณสำหรับคำแนะนำครับ!
+            <p className="text-center text-sm font-medium text-neutral-600">
+              ขอบคุณสำหรับข้อเสนอแนะครับ
             </p>
           ) : (
-            <form onSubmit={handleSubmitFeedbackForm} className="space-y-4">
-              <p className="text-center text-lg font-bold text-stone-900">
-                หน้านี้ใช้งานง่ายไหมครับ? (กด 1 ปุ่มได้เลย)
+            <form onSubmit={handleSubmitFeedbackForm} className="space-y-3">
+              <p className="text-center text-sm font-medium text-neutral-600">
+                หน้านี้ใช้งานง่ายไหมครับ?
               </p>
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-3 gap-2">
                 {(
                   [
-                    { key: "easy", label: "😊 ง่ายมาก" },
-                    { key: "ok", label: "🙂 พอใช้ได้" },
-                    { key: "hard", label: "😕 งงตรงไหน" },
+                    { key: "easy", label: "ง่ายมาก" },
+                    { key: "ok", label: "พอใช้ได้" },
+                    { key: "hard", label: "ยังงงอยู่" },
                   ] as const
                 ).map((item) => (
                   <button
@@ -306,10 +309,10 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
                     type="button"
                     disabled={isPending}
                     onClick={() => handleSendFeedback(item.key)}
-                    className={`min-h-[52px] rounded-2xl border-2 px-2 py-2.5 text-base font-bold transition ${
+                    className={`h-10 rounded-lg border text-sm font-medium transition-colors ${
                       feedbackRating === item.key
-                        ? "border-[#800020] bg-rose-50 text-[#800020]"
-                        : "border-stone-200 bg-stone-50 text-stone-800 hover:border-stone-400"
+                        ? "border-[#7a1228] bg-[#fdf2f4] text-[#7a1228]"
+                        : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50"
                     }`}
                   >
                     {item.label}
@@ -318,17 +321,17 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
               </div>
 
               {feedbackRating && (
-                <div className="flex gap-2">
+                <div className="flex gap-2 pt-1">
                   <input
                     value={feedbackComment}
                     onChange={(e) => setFeedbackComment(e.target.value)}
-                    placeholder="บอกสั้นๆ ได้เลยครับ (ไม่บังคับ)"
-                    className="min-h-[52px] flex-1 rounded-2xl border-2 border-stone-300 px-4 text-lg"
+                    placeholder="ข้อเสนอแนะเพิ่มเติม (ไม่บังคับ)"
+                    className="h-10 flex-1 rounded-lg border border-neutral-200 px-3 text-sm outline-none focus:border-[#7a1228]"
                   />
                   <button
                     type="submit"
                     disabled={isPending}
-                    className="min-h-[52px] rounded-2xl bg-[#800020] px-5 text-lg font-bold text-white hover:bg-[#660019]"
+                    className="h-10 rounded-lg bg-[#7a1228] px-4 text-sm font-medium text-white hover:bg-[#610d1f]"
                   >
                     ส่ง
                   </button>
@@ -343,38 +346,39 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
 
   // 3. Main Public Form
   return (
-    <div className="mx-auto max-w-xl px-4 py-6 sm:py-8">
+    <div className="mx-auto max-w-lg px-5 pt-8 sm:pt-12">
       <EventHeader event={event} />
 
       {error && (
-        <div className="mt-5 flex items-start gap-3 rounded-2xl border-2 border-red-300 bg-red-50 p-4 text-lg font-medium text-red-900">
-          <AlertCircle className="mt-0.5 h-6 w-6 shrink-0 text-red-600" />
+        <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" strokeWidth={1.75} />
           <span>{error}</span>
         </div>
       )}
 
-      {/* STEP 1: Select Group (Adaptive UI: <=15 direct cards, >15 search + chunks) */}
+      {/* STEP 1: Select Group */}
       {!selectedGroup ? (
-        <section className="mt-6 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
-          <h2 className="text-2xl font-bold text-stone-900">
-            1. ท่านอยู่{unit}ไหนครับ?
-          </h2>
-          <p className="mt-1.5 text-lg text-stone-600">
-            {isLargeList
-              ? `พิมพ์ค้นหาชื่อ${unit} หรือกดเลือกจากรายการด้านล่างได้เลย`
-              : `กดเลือก${unit}ของท่านด้านล่างได้เลย`}
+        <section className="mt-8 rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)] sm:p-6">
+          <p className="text-xs font-medium uppercase tracking-wider text-[#7a1228]">
+            ขั้นตอนที่ 1 จาก 2
           </p>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight text-neutral-950">
+            เลือก{unit}ของท่าน
+          </h2>
 
           {groups.length === 0 ? (
-            <div className="mt-6 rounded-2xl border border-dashed border-stone-300 p-6 text-center text-base text-stone-500">
+            <div className="mt-6 rounded-xl border border-dashed border-neutral-200 p-6 text-center text-sm text-neutral-500">
               ยังไม่มีรายการ{unit}เปิดรับยอดในงานนี้ กรุณาติดต่อเจ้าหน้าที่
             </div>
           ) : (
             <>
               {isLargeList && (
-                <div className="mt-5 flex gap-2.5">
+                <div className="mt-4 flex gap-2">
                   <div className="relative flex-1">
-                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-400" />
+                    <Search
+                      className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400"
+                      strokeWidth={1.75}
+                    />
                     <input
                       type="text"
                       value={searchQuery}
@@ -388,15 +392,15 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
                           handleSearchQuickSelect();
                         }
                       }}
-                      placeholder={`พิมพ์ค้นหา${unit}...`}
-                      className="min-h-[56px] w-full rounded-2xl border-2 border-stone-300 pl-11 pr-4 text-xl font-bold text-stone-900 outline-none focus:border-[#800020]"
+                      placeholder={`ค้นหา${unit}...`}
+                      className="h-12 w-full rounded-xl border border-neutral-200 bg-neutral-50/50 pl-10 pr-4 text-base text-neutral-950 outline-none transition-colors focus:border-[#7a1228] focus:bg-white focus:ring-2 focus:ring-[#7a1228]/15"
                     />
                   </div>
                   {normalizedQuery && (
                     <button
                       type="button"
                       onClick={handleSearchQuickSelect}
-                      className="min-h-[56px] rounded-2xl bg-[#800020] px-5 text-lg font-bold text-white transition hover:bg-[#660019]"
+                      className="h-12 rounded-xl bg-[#7a1228] px-4 text-sm font-medium text-white transition-colors hover:bg-[#610d1f]"
                     >
                       เลือก
                     </button>
@@ -404,78 +408,70 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
                 </div>
               )}
 
-              {/* Range Chunk Tabs for Large Lists (when not searching) */}
               {isLargeList && !normalizedQuery && chunks.length > 1 && (
-                <div className="mt-6">
-                  <p className="mb-2.5 text-base font-bold text-stone-700">
-                    หรือกดเลือกช่วงลำดับ:
-                  </p>
-                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                    {chunks.map((chunk, idx) => (
-                      <button
-                        key={chunk.label}
-                        type="button"
-                        onClick={() => setActiveChunkIdx(idx)}
-                        className={`min-h-[48px] rounded-xl border-2 px-2 py-2 text-base font-bold transition ${
-                          activeChunkIdx === idx
-                            ? "border-[#800020] bg-[#800020] text-white"
-                            : "border-stone-200 bg-stone-50 text-stone-800 hover:border-rose-300"
-                        }`}
-                      >
-                        {chunk.label}
-                      </button>
-                    ))}
-                  </div>
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {chunks.map((chunk, idx) => (
+                    <button
+                      key={chunk.label}
+                      type="button"
+                      onClick={() => setActiveChunkIdx(idx)}
+                      className={`h-9 rounded-lg px-3 text-sm font-medium tabular-nums transition-colors ${
+                        activeChunkIdx === idx
+                          ? "bg-[#7a1228] text-white"
+                          : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200/70 hover:text-neutral-950"
+                      }`}
+                    >
+                      {chunk.label}
+                    </button>
+                  ))}
                 </div>
               )}
 
-              {/* Group Buttons Grid */}
               {displayedGroups.length === 0 ? (
-                <p className="mt-5 rounded-2xl bg-stone-50 p-5 text-center text-base text-stone-500">
+                <p className="mt-5 rounded-xl bg-neutral-50 p-6 text-center text-sm text-neutral-500">
                   ไม่พบ{unit}ที่ตรงกับ &quot;{searchQuery}&quot;
                 </p>
               ) : isLargeList ? (
-                <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {displayedGroups.map((g) => (
                     <button
                       key={g.id}
                       type="button"
                       onClick={() => selectGroup(g)}
-                      className="flex min-h-[60px] flex-col items-center justify-center rounded-2xl border-2 border-stone-200 bg-white px-3 py-2.5 text-center transition hover:border-[#800020] hover:bg-rose-50"
+                      className="flex min-h-[56px] flex-col items-center justify-center rounded-xl border border-neutral-200 bg-white px-3 py-2 text-center transition-colors hover:border-[#7a1228] hover:bg-[#fdf2f4]/50"
                     >
-                      <span className="text-lg font-bold text-stone-900">
+                      <span className="text-base font-semibold text-neutral-900">
                         {g.label}
                       </span>
                       {g.current_headcount > 0 && (
-                        <span className="text-xs font-semibold text-[#800020]">
-                          ({g.current_headcount} คน)
+                        <span className="mt-0.5 text-xs font-medium tabular-nums text-[#7a1228]">
+                          {g.current_headcount} คน
                         </span>
                       )}
                     </button>
                   ))}
                 </div>
               ) : (
-                <div className="mt-5 space-y-2.5">
+                <div className="mt-4 divide-y divide-neutral-100 overflow-hidden rounded-xl border border-neutral-200/80">
                   {displayedGroups.map((g) => (
                     <button
                       key={g.id}
                       type="button"
                       onClick={() => selectGroup(g)}
-                      className="flex min-h-[64px] w-full items-center justify-between gap-3 rounded-2xl border-2 border-stone-200 bg-white px-5 py-3.5 text-left transition hover:border-[#800020] hover:bg-rose-50"
+                      className="group flex min-h-[56px] w-full items-center justify-between gap-3 bg-white px-4 py-3 text-left transition-colors hover:bg-neutral-50"
                     >
-                      <span className="text-xl font-bold text-stone-900">
+                      <span className="text-base font-medium text-neutral-900 group-hover:text-[#7a1228]">
                         {g.label}
                       </span>
-                      <span
-                        className={`shrink-0 rounded-full px-3 py-1 text-sm font-bold ${
-                          g.current_headcount > 0
-                            ? "bg-rose-100 text-[#800020]"
-                            : "bg-stone-100 text-stone-500"
-                        }`}
-                      >
-                        {g.current_headcount > 0
-                          ? `${g.current_headcount} คน`
-                          : "ยังไม่มีผู้แจ้ง"}
+                      <span className="inline-flex items-center gap-1.5 text-sm tabular-nums text-neutral-500">
+                        {g.current_headcount > 0 ? (
+                          <span className="font-semibold text-[#7a1228]">
+                            {g.current_headcount} คน
+                          </span>
+                        ) : (
+                          <span className="text-xs text-neutral-400">ยังไม่แจ้ง</span>
+                        )}
+                        <ChevronRight className="h-4 w-4 text-neutral-300 transition-transform group-hover:translate-x-0.5 group-hover:text-[#7a1228]" />
                       </span>
                     </button>
                   ))}
@@ -485,90 +481,83 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
           )}
         </section>
       ) : (
-        /* STEP 2 & 3: Selected Group -> Mode + Count + Confirm */
-        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-          {/* Selected Group & Current Count Card */}
-          <div className="rounded-3xl border-2 border-[#800020] bg-white p-6 shadow-sm">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <span className="inline-flex rounded-full bg-rose-100 px-3 py-1 text-base font-bold text-[#800020]">
+        /* STEP 2: Single Unified Sheet for Headcount + Optional Details */
+        <form
+          onSubmit={handleSubmit}
+          className="mt-8 divide-y divide-neutral-100 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
+        >
+          {/* Selected Group Header */}
+          <div className="flex items-center justify-between gap-3 p-5 sm:px-6">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-[#7a1228]">
+                ขั้นตอนที่ 2 จาก 2
+              </p>
+              <div className="mt-1 flex items-baseline gap-2.5">
+                <h2 className="text-xl font-semibold tracking-tight text-neutral-950">
                   {selectedGroup.label}
+                </h2>
+                <span className="text-sm tabular-nums text-neutral-500">
+                  ปัจจุบัน {selectedGroup.current_headcount} คน
                 </span>
-                <p className="mt-3 text-xl font-bold text-stone-900">
-                  ปัจจุบันแจ้งไว้{" "}
-                  <span className="text-2xl text-[#800020]">
-                    {selectedGroup.current_headcount} คน
-                  </span>
-                </p>
-                {selectedGroup.latest_reporter_name && (
-                  <p className="mt-1 text-base text-stone-600">
-                    (อัปเดตล่าสุดโดย {selectedGroup.latest_reporter_name})
-                  </p>
-                )}
               </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedGroupId(null);
-                  setLockedByParam(false);
-                }}
-                className="min-h-[48px] shrink-0 rounded-xl border-2 border-stone-300 px-4 py-2 text-base font-bold text-stone-700 hover:border-[#800020] hover:bg-rose-50 hover:text-[#800020]"
-              >
-                {lockedByParam ? `เปลี่ยน${unit}` : `เลือก${unit}อื่น`}
-              </button>
+              {selectedGroup.latest_reporter_name && (
+                <p className="mt-0.5 text-xs text-neutral-400">
+                  อัปเดตล่าสุดโดย {selectedGroup.latest_reporter_name}
+                </p>
+              )}
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedGroupId(null);
+                setLockedByParam(false);
+              }}
+              className="rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-600 transition-colors hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-950"
+            >
+              {lockedByParam ? `เปลี่ยน${unit}` : `เลือก${unit}อื่น`}
+            </button>
           </div>
 
-          {/* Mode Toggle */}
-          <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
-            <p className="mb-3 text-xl font-bold text-stone-900">
-              ต้องการแจ้งแบบไหนครับ?
-            </p>
-            <div className="grid gap-3 sm:grid-cols-2">
+          {/* Mode + Stepper */}
+          <div className="space-y-5 p-5 sm:p-6">
+            {/* Sleek Segmented Control */}
+            <div className="grid grid-cols-2 rounded-xl bg-neutral-100 p-1">
               <button
                 type="button"
                 onClick={() => handleSwitchMode("add")}
-                className={`min-h-[64px] rounded-2xl border-2 p-4 text-left transition ${
+                className={`rounded-lg py-2.5 text-sm font-medium transition-all ${
                   mode === "add"
-                    ? "border-[#800020] bg-rose-50 text-[#5c0017]"
-                    : "border-stone-200 bg-white text-stone-700 hover:border-stone-300"
+                    ? "bg-white text-neutral-950 shadow-2xs"
+                    : "text-neutral-500 hover:text-neutral-900"
                 }`}
               >
-                <p className="text-xl font-bold">➕ เพิ่มจำนวนคน</p>
-                <p className="mt-1 text-base text-stone-600">
-                  แจ้งเพิ่มเฉพาะตัวเอง / กลุ่มเพื่อน
-                </p>
+                เพิ่มจำนวนคน
               </button>
-
               <button
                 type="button"
                 onClick={() => handleSwitchMode("set_total")}
-                className={`min-h-[64px] rounded-2xl border-2 p-4 text-left transition ${
+                className={`rounded-lg py-2.5 text-sm font-medium transition-all ${
                   mode === "set_total"
-                    ? "border-[#800020] bg-rose-50 text-[#5c0017]"
-                    : "border-stone-200 bg-white text-stone-700 hover:border-stone-300"
+                    ? "bg-white text-neutral-950 shadow-2xs"
+                    : "text-neutral-500 hover:text-neutral-900"
                 }`}
               >
-                <p className="text-xl font-bold">✏️ แก้ไขยอดรวมทั้ง{unit}</p>
-                <p className="mt-1 text-base text-stone-600">
-                  สำหรับตัวแทน{unit}ที่รวมยอดมาแล้ว
-                </p>
+                แก้ไขยอดรวมทั้ง{unit}
               </button>
             </div>
 
-            {/* Big +/- Stepper */}
-            <div className="mt-6">
+            <div>
               <label
                 htmlFor="headcount-input"
-                className="mb-2 block text-xl font-bold text-stone-900"
+                className="mb-2.5 block text-sm font-medium text-neutral-700"
               >
                 {mode === "add"
-                  ? "จำนวนคนที่จะเพิ่ม (+):"
-                  : `ยอดรวมใหม่ทั้งหมดของ ${selectedGroup.label}:`}
+                  ? "จำนวนคนที่จะเพิ่ม (เฉพาะตัวเองหรือกลุ่มเพื่อน)"
+                  : `ยอดรวมใหม่ทั้งหมดของ ${selectedGroup.label}`}
               </label>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() =>
@@ -577,9 +566,9 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
                     )
                   }
                   aria-label="ลดจำนวน"
-                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-stone-300 bg-stone-50 text-stone-900 active:scale-95"
+                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-700 transition-colors hover:bg-neutral-50 active:scale-95"
                 >
-                  <Minus className="h-7 w-7" />
+                  <Minus className="h-5 w-5" strokeWidth={2} />
                 </button>
 
                 <input
@@ -595,101 +584,78 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
                       Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0
                     );
                   }}
-                  className="h-16 w-full rounded-2xl border-2 border-stone-300 bg-white text-center text-3xl font-extrabold text-stone-900 outline-none focus:border-[#800020]"
+                  className="h-14 w-full rounded-xl border border-neutral-200 bg-white text-center text-3xl font-semibold tabular-nums text-neutral-950 outline-none transition-colors focus:border-[#7a1228] focus:ring-2 focus:ring-[#7a1228]/15"
                 />
 
                 <button
                   type="button"
                   onClick={() => setAmount((prev) => prev + 1)}
                   aria-label="เพิ่มจำนวน"
-                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-[#800020] bg-rose-50 text-[#800020] active:scale-95"
+                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-[#7a1228]/25 bg-[#fdf2f4] text-[#7a1228] transition-colors hover:bg-[#7a1228] hover:text-white active:scale-95"
                 >
-                  <Plus className="h-7 w-7" />
+                  <Plus className="h-5 w-5" strokeWidth={2} />
                 </button>
               </div>
 
-              {/* Live Preview (Headcount Only) */}
-              <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-center">
-                <p className="text-lg text-stone-700">
-                  หลังกดยืนยัน{" "}
-                  <span className="font-bold text-stone-900">
-                    {selectedGroup.label}
-                  </span>{" "}
-                  จะมียอดผู้เข้าร่วมรวม{" "}
-                  <span className="text-2xl font-extrabold text-[#800020]">
-                    {previewTotal.toLocaleString("th-TH")} คน
-                  </span>
-                </p>
-              </div>
+              <p className="mt-3 text-center text-sm text-neutral-500">
+                หลังกดยืนยัน{" "}
+                <span className="font-medium text-neutral-900">
+                  {selectedGroup.label}
+                </span>{" "}
+                จะมียอดรวม{" "}
+                <span className="font-semibold tabular-nums text-[#7a1228]">
+                  {previewTotal.toLocaleString("th-TH")} คน
+                </span>
+              </p>
             </div>
           </div>
 
           {/* Optional Fields */}
-          <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
-            <p className="mb-4 text-lg font-bold text-stone-900">
-              ข้อมูลเพิ่มเติม (ไม่บังคับกรอก)
+          <div className="space-y-3.5 p-5 sm:p-6">
+            <p className="text-xs font-medium uppercase tracking-wider text-neutral-400">
+              ข้อมูลเพิ่มเติม (ไม่บังคับ)
             </p>
-            <div className="space-y-4">
-              <div>
-                <label className="mb-1.5 block text-base font-semibold text-stone-700">
-                  ชื่อผู้แจ้ง
-                </label>
-                <input
-                  value={reporterName}
-                  onChange={(e) => setReporterName(e.target.value)}
-                  placeholder="เช่น คุณสมชาย"
-                  className="min-h-[52px] w-full rounded-2xl border-2 border-stone-300 px-4 text-lg outline-none focus:border-[#800020]"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-base font-semibold text-stone-700">
-                  เบอร์โทรติดต่อกลับ
-                </label>
-                <input
-                  type="tel"
-                  inputMode="tel"
-                  value={reporterPhone}
-                  onChange={(e) => setReporterPhone(e.target.value)}
-                  placeholder="เช่น 081-234-5678"
-                  className="min-h-[52px] w-full rounded-2xl border-2 border-stone-300 px-4 text-lg outline-none focus:border-[#800020]"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-base font-semibold text-stone-700">
-                  หมายเหตุถึงเจ้าหน้าที่
-                </label>
-                <input
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  placeholder="เช่น มีผู้สูงอายุใช้รถเข็น, แพ้อาหารทะเล"
-                  className="min-h-[52px] w-full rounded-2xl border-2 border-stone-300 px-4 text-lg outline-none focus:border-[#800020]"
-                />
-              </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <input
+                value={reporterName}
+                onChange={(e) => setReporterName(e.target.value)}
+                placeholder="ชื่อผู้แจ้ง"
+                className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm text-neutral-950 outline-none transition-colors placeholder:text-neutral-400 focus:border-[#7a1228] focus:ring-2 focus:ring-[#7a1228]/15"
+              />
+              <input
+                type="tel"
+                inputMode="tel"
+                value={reporterPhone}
+                onChange={(e) => setReporterPhone(e.target.value)}
+                placeholder="เบอร์โทรติดต่อกลับ"
+                className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm text-neutral-950 outline-none transition-colors placeholder:text-neutral-400 focus:border-[#7a1228] focus:ring-2 focus:ring-[#7a1228]/15"
+              />
             </div>
-          </div>
+            <input
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="หมายเหตุถึงเจ้าหน้าที่ เช่น มีผู้สูงอายุใช้รถเข็น"
+              className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm text-neutral-950 outline-none transition-colors placeholder:text-neutral-400 focus:border-[#7a1228] focus:ring-2 focus:ring-[#7a1228]/15"
+            />
 
-          {/* Big Maroon Confirm Button */}
-          <button
-            type="submit"
-            disabled={isPending}
-            className="flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#800020] px-6 py-4 text-2xl font-bold text-white shadow-md transition hover:bg-[#660019] active:scale-[0.99] disabled:opacity-60"
-          >
-            {isPending && <Loader2 className="h-6 w-6 animate-spin" />}
-            {isPending ? "กำลังบันทึกยอด..." : "ยืนยันการแจ้งยอด"}
-          </button>
+            <button
+              type="submit"
+              disabled={isPending}
+              className="mt-2 flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-[#7a1228] px-5 text-base font-semibold text-white transition-colors hover:bg-[#610d1f] active:scale-[0.99] disabled:opacity-60"
+            >
+              {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+              {isPending ? "กำลังบันทึกยอด..." : "ยืนยันการแจ้งยอด"}
+            </button>
+          </div>
         </form>
       )}
 
-      {/* Footer Contact */}
+      {/* Quiet Footer Contact */}
       {event.staff_contact && (
-        <footer className="mt-8 rounded-2xl border border-stone-200 bg-white p-5 text-center">
-          <p className="text-base text-stone-600">
-            หากไม่สะดวกกดแจ้งออนไลน์ สามารถโทรหรือทัก LINE แจ้งเจ้าหน้าที่ได้โดยตรง:
-          </p>
-          <p className="mt-1.5 text-lg font-bold text-stone-900">
-            ☎️ {event.staff_contact}
+        <footer className="mt-8 text-center text-xs text-neutral-400">
+          <p>
+            ไม่สะดวกแจ้งออนไลน์ ติดต่อเจ้าหน้าที่:{" "}
+            <span className="font-medium text-neutral-600">{event.staff_contact}</span>
           </p>
         </footer>
       )}
@@ -699,26 +665,31 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
 
 function EventHeader({ event }: { event: EventRow }) {
   return (
-    <header className="rounded-3xl bg-gradient-to-br from-[#7a0922] via-[#8d142c] to-[#560718] p-6 text-white shadow-md ring-1 ring-amber-400/20">
-      <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-300/20 px-3 py-1 text-sm font-semibold text-amber-100">
-        <Users className="h-4 w-4" />
-        เช็กยอดผู้เข้าร่วมงาน (ไม่ต้องล็อกอิน)
+    <header className="space-y-3">
+      <div className="flex items-center gap-2 text-xs font-medium text-neutral-400">
+        <span className="h-2 w-2 rounded-full bg-[#7a1228]" />
+        <span>check-yod</span>
+        <span>·</span>
+        <span>ไม่ต้องล็อกอิน</span>
       </div>
-      <h1 className="mt-3 text-2xl font-extrabold leading-snug sm:text-3xl">
+
+      <h1 className="text-2xl font-semibold leading-snug tracking-[-0.02em] text-neutral-950 sm:text-[28px]">
         {event.title}
       </h1>
-      <div className="mt-4 space-y-1.5 text-lg text-rose-50">
-        <p className="flex items-center gap-2">
-          <CalendarDays className="h-5 w-5 shrink-0 text-amber-300" />
-          <span>{formatEventDate(event.event_date)}</span>
-        </p>
-        <p className="flex items-center gap-2">
-          <MapPin className="h-5 w-5 shrink-0 text-amber-300" />
-          <span>{event.venue}</span>
-        </p>
+
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-neutral-500">
+        <span className="inline-flex items-center gap-1.5">
+          <CalendarDays className="h-4 w-4 text-neutral-400" strokeWidth={1.75} />
+          {formatEventDate(event.event_date)}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <MapPin className="h-4 w-4 text-neutral-400" strokeWidth={1.75} />
+          {event.venue}
+        </span>
       </div>
+
       {event.description && (
-        <p className="mt-4 whitespace-pre-line rounded-2xl bg-white/10 p-3.5 text-base leading-relaxed text-rose-50">
+        <p className="whitespace-pre-line pt-1 text-sm leading-relaxed text-neutral-600">
           {event.description}
         </p>
       )}
