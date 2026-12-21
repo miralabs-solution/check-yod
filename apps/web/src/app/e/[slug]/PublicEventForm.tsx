@@ -246,7 +246,7 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
       <div className="mx-auto max-w-lg px-5 pt-10">
         <EventHeader event={event} />
 
-        <div className="mt-8 rounded-2xl border border-neutral-200/80 bg-white p-7 text-center shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+        <div className="animate-scale-in mt-8 rounded-2xl border border-neutral-200/80 bg-white p-7 text-center shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#fdf2f4] text-[#7a1228]">
             <Check className="h-6 w-6" strokeWidth={2.25} />
           </div>
@@ -278,7 +278,7 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
               setFeedbackComment("");
               setFeedbackSent(false);
             }}
-            className="mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-700 transition-colors hover:border-neutral-300 hover:bg-neutral-50"
+            className="mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-700 transition-all hover:border-neutral-300 hover:bg-neutral-50 active:scale-[0.98]"
           >
             <RotateCcw className="h-4 w-4" strokeWidth={1.75} />
             แจ้งยอดเพิ่ม หรือ แก้ไขอีกครั้ง
@@ -286,9 +286,9 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
         </div>
 
         {/* Minimal Feedback */}
-        <div className="mt-4 rounded-2xl border border-neutral-200/80 bg-white p-5">
+        <div className="animate-fade-up mt-4 rounded-2xl border border-neutral-200/80 bg-white p-5">
           {feedbackSent ? (
-            <p className="text-center text-sm font-medium text-neutral-600">
+            <p className="animate-fade-in text-center text-sm font-medium text-neutral-600">
               ขอบคุณสำหรับข้อเสนอแนะครับ
             </p>
           ) : (
@@ -309,7 +309,7 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
                     type="button"
                     disabled={isPending}
                     onClick={() => handleSendFeedback(item.key)}
-                    className={`h-10 rounded-lg border text-sm font-medium transition-colors ${
+                    className={`h-10 rounded-lg border text-sm font-medium transition-all active:scale-[0.97] ${
                       feedbackRating === item.key
                         ? "border-[#7a1228] bg-[#fdf2f4] text-[#7a1228]"
                         : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50"
@@ -321,7 +321,7 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
               </div>
 
               {feedbackRating && (
-                <div className="flex gap-2 pt-1">
+                <div className="animate-fade-up flex gap-2 pt-1">
                   <input
                     value={feedbackComment}
                     onChange={(e) => setFeedbackComment(e.target.value)}
@@ -331,8 +331,9 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
                   <button
                     type="submit"
                     disabled={isPending}
-                    className="h-10 rounded-lg bg-[#7a1228] px-4 text-sm font-medium text-white hover:bg-[#610d1f]"
+                    className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-[#7a1228] px-4 text-sm font-medium text-white transition-colors hover:bg-[#610d1f] disabled:opacity-60"
                   >
+                    {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                     ส่ง
                   </button>
                 </div>
@@ -358,7 +359,10 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
 
       {/* STEP 1: Select Group */}
       {!selectedGroup ? (
-        <section className="mt-8 rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)] sm:p-6">
+        <section
+          key="step-1"
+          className="animate-fade-up mt-8 rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)] sm:p-6"
+        >
           <p className="text-xs font-medium uppercase tracking-wider text-[#7a1228]">
             ขั้นตอนที่ 1 จาก 2
           </p>
@@ -483,8 +487,9 @@ export function PublicEventForm({ event, groups, initialGroupId }: Props) {
       ) : (
         /* STEP 2: Single Unified Sheet for Headcount + Optional Details */
         <form
+          key="step-2"
           onSubmit={handleSubmit}
-          className="mt-8 divide-y divide-neutral-100 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
+          className="animate-fade-up mt-8 divide-y divide-neutral-100 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
         >
           {/* Selected Group Header */}
           <div className="flex items-center justify-between gap-3 p-5 sm:px-6">

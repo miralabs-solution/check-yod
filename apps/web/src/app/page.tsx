@@ -46,7 +46,7 @@ export default async function HomePage() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-2xl px-5 pb-20 pt-6 sm:pt-12">
+      <main className="animate-fade-up mx-auto max-w-2xl px-5 pb-20 pt-6 sm:pt-12">
         <div className="mb-10">
           <h1 className="text-3xl font-semibold tracking-[-0.025em] text-neutral-950 sm:text-4xl">
             เช็กยอดผู้เข้าร่วมงาน

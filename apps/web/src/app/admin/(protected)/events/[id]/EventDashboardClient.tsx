@@ -24,6 +24,7 @@ import {
   Calculator,
   CalendarDays,
   MapPin,
+  Loader2,
 } from "lucide-react";
 import {
   calculateEventTableSummary,
@@ -94,6 +95,7 @@ export function EventDashboardClient({
   const [repContactDraft, setRepContactDraft] = useState("");
 
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [pendingKey, setPendingKey] = useState<string | null>(null);
   const [selectedFollowUpGroupId, setSelectedFollowUpGroupId] = useState<string>(
     summaries.find((s) => s.is_active)?.event_group_id ?? summaries[0]?.event_group_id ?? ""
   );
@@ -184,12 +186,14 @@ export function EventDashboardClient({
     }
     if (parsed === row.current_headcount) return;
 
+    setPendingKey(`quick-${row.event_group_id}`);
     startTransition(async () => {
       const res = await staffQuickEditHeadcountAction({
         eventId: event.id,
         eventGroupId: row.event_group_id,
         newTotal: parsed,
       });
+      setPendingKey(null);
       if (!res.ok) {
         toast.error(res.error ?? "บันทึกยอดไม่สำเร็จ");
       } else {
@@ -208,11 +212,13 @@ export function EventDashboardClient({
     const label = newGroupLabel.trim();
     if (!label) return;
 
+    setPendingKey("add-group");
     startTransition(async () => {
       const res = await createEventGroupAction({
         eventId: event.id,
         label,
       });
+      setPendingKey(null);
       if (!res.ok) {
         toast.error(res.error ?? "เพิ่มกลุ่มไม่สำเร็จ");
       } else {
@@ -228,6 +234,7 @@ export function EventDashboardClient({
       return;
     }
 
+    setPendingKey(`info-${groupId}`);
     startTransition(async () => {
       const res = await updateEventGroupAction({
         id: groupId,
@@ -236,6 +243,7 @@ export function EventDashboardClient({
         repName: repNameDraft,
         repContact: repContactDraft,
       });
+      setPendingKey(null);
       if (!res.ok) {
         toast.error(res.error ?? "บันทึกข้อมูลไม่สำเร็จ");
       } else {
@@ -247,12 +255,14 @@ export function EventDashboardClient({
 
   function handleToggleGroupActive(row: EventGroupSummaryRow) {
     const nextActive = !row.is_active;
+    setPendingKey(`vis-${row.event_group_id}`);
     startTransition(async () => {
       const res = await updateEventGroupAction({
         id: row.event_group_id,
         eventId: event.id,
         isActive: nextActive,
       });
+      setPendingKey(null);
       if (!res.ok) {
         toast.error(res.error ?? "เปลี่ยนสถานะกลุ่มไม่สำเร็จ");
       } else {
@@ -267,8 +277,10 @@ export function EventDashboardClient({
 
   function handleRevert(report: HeadcountReportRow) {
     const grpLabel = groupMap.get(report.event_group_id)?.label ?? unit;
+    setPendingKey(`revert-${report.id}`);
     startTransition(async () => {
       const res = await revertReportAction(event.id, report.id);
+      setPendingKey(null);
       if (!res.ok) {
         toast.error(res.error ?? "ย้อนกลับรายการไม่สำเร็จ");
       } else {
@@ -279,8 +291,10 @@ export function EventDashboardClient({
 
   function handleToggleStatus() {
     const nextStatus = event.status === "open" ? "closed" : "open";
+    setPendingKey("toggle-status");
     startTransition(async () => {
       const res = await toggleEventStatusAction(event.id, nextStatus);
+      setPendingKey(null);
       if (!res.ok) {
         toast.error(res.error ?? "เปลี่ยนสถานะไม่สำเร็จ");
       } else {
@@ -346,7 +360,7 @@ export function EventDashboardClient({
   const isOpen = event.status === "open";
 
   return (
-    <div className="space-y-6">
+    <div className="animate-fade-up space-y-6">
       {/* Minimal Top Bar */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1.5">
@@ -405,9 +419,13 @@ export function EventDashboardClient({
             type="button"
             disabled={isPending}
             onClick={handleToggleStatus}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 text-xs font-medium text-neutral-700 transition-colors hover:border-[#7a1228] hover:text-[#7a1228] disabled:opacity-50"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 text-xs font-medium text-neutral-700 transition-all hover:border-[#7a1228] hover:text-[#7a1228] active:scale-[0.98] disabled:opacity-50"
           >
-            <Power className="h-3.5 w-3.5" />
+            {pendingKey === "toggle-status" ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Power className="h-3.5 w-3.5" />
+            )}
             {isOpen ? "ปิดรับยอด" : "เปิดรับยอด"}
           </button>
         </div>
@@ -499,7 +517,7 @@ export function EventDashboardClient({
 
       {/* TAB 1: Groups Headcount Tracker */}
       {activeTab === "groups" && (
-        <div className="space-y-4">
+        <div key="tab-groups" className="animate-fade-up space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative w-56">
@@ -548,9 +566,13 @@ export function EventDashboardClient({
               <button
                 type="submit"
                 disabled={isPending || !newGroupLabel.trim()}
-                className="inline-flex h-9 items-center gap-1 rounded-lg bg-[#7a1228] px-3 text-xs font-medium text-white transition-colors hover:bg-[#610d1f] disabled:opacity-50"
+                className="inline-flex h-9 items-center gap-1 rounded-lg bg-[#7a1228] px-3 text-xs font-medium text-white transition-all hover:bg-[#610d1f] active:scale-[0.98] disabled:opacity-50"
               >
-                <Plus className="h-3.5 w-3.5" />
+                {pendingKey === "add-group" ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Plus className="h-3.5 w-3.5" />
+                )}
                 เพิ่ม
               </button>
             </form>
@@ -582,6 +604,9 @@ export function EventDashboardClient({
                       Number(quickValues[row.event_group_id]) !== row.current_headcount;
                     const isEditing = editingGroupId === row.event_group_id;
                     const followCopyKey = `followup-${row.event_group_id}`;
+                    const isSavingQuick = pendingKey === `quick-${row.event_group_id}`;
+                    const isSavingInfo = pendingKey === `info-${row.event_group_id}`;
+                    const isTogglingVis = pendingKey === `vis-${row.event_group_id}`;
 
                     return (
                       <tr
@@ -630,14 +655,18 @@ export function EventDashboardClient({
                               className="h-8 w-20 rounded-md border border-neutral-200 bg-white px-2 text-center font-semibold tabular-nums text-neutral-950 outline-none focus:border-[#7a1228] focus:ring-2 focus:ring-[#7a1228]/15"
                             />
                             <span className="text-xs text-neutral-400">คน</span>
-                            {isDirty && (
+                            {(isDirty || isSavingQuick) && (
                               <button
                                 type="button"
                                 disabled={isPending}
                                 onClick={() => handleQuickSave(row)}
-                                className="inline-flex h-8 items-center gap-1 rounded-md bg-[#7a1228] px-2.5 text-xs font-medium text-white hover:bg-[#610d1f]"
+                                className="animate-fade-in inline-flex h-8 items-center gap-1 rounded-md bg-[#7a1228] px-2.5 text-xs font-medium text-white hover:bg-[#610d1f] disabled:opacity-60"
                               >
-                                <Save className="h-3 w-3" />
+                                {isSavingQuick ? (
+                                  <Loader2 className="h-3 w-3 animate-spin" />
+                                ) : (
+                                  <Save className="h-3 w-3" />
+                                )}
                                 บันทึก
                               </button>
                             )}
@@ -692,8 +721,9 @@ export function EventDashboardClient({
                                   type="button"
                                   disabled={isPending}
                                   onClick={() => handleSaveGroupInfo(row.event_group_id)}
-                                  className="rounded bg-[#7a1228] px-2 py-1 text-[11px] font-medium text-white"
+                                  className="inline-flex items-center gap-1 rounded bg-[#7a1228] px-2 py-1 text-[11px] font-medium text-white disabled:opacity-60"
                                 >
+                                  {isSavingInfo && <Loader2 className="h-2.5 w-2.5 animate-spin" />}
                                   บันทึก
                                 </button>
                                 <button
@@ -751,7 +781,7 @@ export function EventDashboardClient({
                                     )
                                   )
                                 }
-                                className="inline-flex h-7 items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-2.5 text-xs font-medium text-neutral-600 transition-colors hover:border-[#7a1228] hover:text-[#7a1228]"
+                                className="inline-flex h-7 items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-2.5 text-xs font-medium text-neutral-600 transition-all hover:border-[#7a1228] hover:text-[#7a1228] active:scale-[0.97]"
                               >
                                 {copiedKey === followCopyKey ? (
                                   <>
@@ -772,9 +802,11 @@ export function EventDashboardClient({
                               disabled={isPending}
                               onClick={() => handleToggleGroupActive(row)}
                               title={row.is_active ? `ซ่อน${unit}นี้` : `แสดง${unit}นี้กลับ`}
-                              className="inline-flex h-7 items-center gap-1 rounded-md border border-neutral-200 bg-white px-2 text-xs text-neutral-400 transition-colors hover:bg-neutral-50 hover:text-neutral-800"
+                              className="inline-flex h-7 items-center gap-1 rounded-md border border-neutral-200 bg-white px-2 text-xs text-neutral-400 transition-colors hover:bg-neutral-50 hover:text-neutral-800 disabled:opacity-50"
                             >
-                              {row.is_active ? (
+                              {isTogglingVis ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : row.is_active ? (
                                 <EyeOff className="h-3.5 w-3.5" />
                               ) : (
                                 <>
@@ -797,7 +829,7 @@ export function EventDashboardClient({
 
       {/* TAB 2: LINE Message Generator */}
       {activeTab === "line" && (
-        <div className="grid gap-5 lg:grid-cols-3">
+        <div key="tab-line" className="animate-fade-up grid gap-5 lg:grid-cols-3">
           <div className="flex flex-col rounded-xl border border-neutral-200/80 bg-white p-5">
             <div className="mb-3 flex items-center justify-between gap-2">
               <div>
@@ -884,7 +916,7 @@ export function EventDashboardClient({
 
       {/* TAB 3: Optional Post-Headcount Table Calculator */}
       {activeTab === "tables" && (
-        <div className="space-y-5">
+        <div key="tab-tables" className="animate-fade-up space-y-5">
           <div className="rounded-xl border border-neutral-200/80 bg-white p-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
@@ -1017,7 +1049,7 @@ export function EventDashboardClient({
 
       {/* TAB 4: Audit Log & Undo */}
       {activeTab === "audit" && (
-        <div className="overflow-x-auto rounded-xl border border-neutral-200/80 bg-white">
+        <div key="tab-audit" className="animate-fade-up overflow-x-auto rounded-xl border border-neutral-200/80 bg-white">
           {auditLogs.length === 0 ? (
             <div className="p-12 text-center text-sm text-neutral-400">
               ยังไม่มีประวัติการแจ้งยอดในงานนี้
@@ -1085,7 +1117,11 @@ export function EventDashboardClient({
                             onClick={() => handleRevert(log)}
                             className="inline-flex h-7 items-center gap-1 rounded-md border border-neutral-200 bg-white px-2.5 text-xs font-medium text-neutral-600 hover:border-[#7a1228] hover:text-[#7a1228] disabled:opacity-50"
                           >
-                            <RotateCcw className="h-3 w-3" />
+                            {pendingKey === `revert-${log.id}` ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <RotateCcw className="h-3 w-3" />
+                            )}
                             Revert
                           </button>
                         ) : (
@@ -1103,7 +1139,7 @@ export function EventDashboardClient({
 
       {/* TAB 5: Feedback */}
       {activeTab === "feedback" && (
-        <div className="space-y-4">
+        <div key="tab-feedback" className="animate-fade-up space-y-4">
           <div className="grid divide-y divide-neutral-200/80 overflow-hidden rounded-xl border border-neutral-200/80 bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             <div className="p-4">
               <p className="text-xs text-neutral-500">ง่ายมาก</p>

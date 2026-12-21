@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Mail, KeyRound, CheckCircle2, AlertCircle, ArrowLeft } from "lucide-react";
+import { Mail, KeyRound, CheckCircle2, AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
 import {
   requestAdminLoginAction,
   verifyAdminOtpAction,
@@ -85,13 +85,14 @@ export function LoginForm({ initialError }: { initialError?: string }) {
           <button
             type="submit"
             disabled={isRequesting}
-            className="flex h-10 w-full items-center justify-center rounded-lg bg-[#7a1228] px-4 text-sm font-medium text-white transition-colors hover:bg-[#610d1f] disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#7a1228] px-4 text-sm font-medium text-white transition-all hover:bg-[#610d1f] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
           >
+            {isRequesting && <Loader2 className="h-4 w-4 animate-spin" />}
             {isRequesting ? "กำลังส่งอีเมลยืนยัน..." : "ส่งลิงก์ / รหัสยืนยัน"}
           </button>
         </form>
       ) : (
-        <div className="space-y-4">
+        <div className="animate-fade-up space-y-4">
           <div className="flex items-start gap-2.5 rounded-xl border border-neutral-200 bg-neutral-50 p-3.5 text-xs text-neutral-700">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#7a1228]" />
             <div>
@@ -127,8 +128,9 @@ export function LoginForm({ initialError }: { initialError?: string }) {
             <button
               type="submit"
               disabled={isVerifying}
-              className="flex h-10 w-full items-center justify-center rounded-lg bg-[#7a1228] px-4 text-sm font-medium text-white transition-colors hover:bg-[#610d1f] disabled:opacity-60"
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#7a1228] px-4 text-sm font-medium text-white transition-all hover:bg-[#610d1f] active:scale-[0.98] disabled:opacity-60"
             >
+              {isVerifying && <Loader2 className="h-4 w-4 animate-spin" />}
               {isVerifying ? "กำลังยืนยัน..." : "ยืนยันรหัสเข้าสู่ระบบ"}
             </button>
 

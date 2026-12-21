@@ -2,39 +2,42 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AdminEventDashboardLoading() {
   return (
-    <div className="space-y-6">
+    <div className="animate-fade-in space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
-          <Skeleton className="h-4 w-32" />
-          <Skeleton className="h-8 w-72" />
-          <Skeleton className="h-4 w-96" />
+          <Skeleton className="h-3.5 w-20" />
+          <Skeleton className="h-7 w-64" />
+          <Skeleton className="h-4 w-80 max-w-full" />
         </div>
         <div className="flex gap-2">
-          <Skeleton className="h-10 w-32" />
-          <Skeleton className="h-10 w-28" />
-          <Skeleton className="h-10 w-36" />
+          <Skeleton className="h-8 w-24" />
+          <Skeleton className="h-8 w-24" />
+          <Skeleton className="h-8 w-24" />
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      {/* Metric Strip Skeleton */}
+      <div className="grid divide-y divide-neutral-200/80 overflow-hidden rounded-xl border border-neutral-200/80 bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="space-y-2 rounded-2xl border border-slate-200 bg-white p-5">
-            <Skeleton className="h-4 w-32" />
-            <Skeleton className="h-9 w-24" />
-            <Skeleton className="h-3.5 w-44" />
+          <div key={i} className="space-y-2 p-5">
+            <Skeleton className="h-3.5 w-28" />
+            <Skeleton className="h-8 w-24" />
           </div>
         ))}
       </div>
 
-      <div className="flex gap-2">
-        <Skeleton className="h-10 w-40" />
-        <Skeleton className="h-10 w-44" />
-        <Skeleton className="h-10 w-36" />
+      {/* Tabs Skeleton */}
+      <div className="flex gap-5 border-b border-neutral-200/80 pb-3">
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-4 w-20" />
       </div>
 
-      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
+      {/* Table Skeleton */}
+      <div className="space-y-2.5 rounded-xl border border-neutral-200/80 bg-white p-5">
         {[1, 2, 3, 4, 5, 6].map((i) => (
-          <Skeleton key={i} className="h-12 w-full" />
+          <Skeleton key={i} className="h-11 w-full" />
         ))}
       </div>
     </div>

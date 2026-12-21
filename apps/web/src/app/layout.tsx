@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Inter, Noto_Sans_Thai } from "next/font/google";
 import { Toaster } from "sonner";
+import { NavigationProgress } from "@/components/NavigationProgress";
 import "./globals.css";
 
 const inter = Inter({
@@ -31,6 +33,9 @@ export default function RootLayout({
   return (
     <html lang="th" className={`${inter.variable} ${notoSansThai.variable}`}>
       <body className="min-h-screen bg-[#fafafa] text-neutral-950 antialiased selection:bg-[#7a1228]/15 selection:text-[#7a1228]">
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
         {children}
         <Toaster position="top-right" />
       </body>

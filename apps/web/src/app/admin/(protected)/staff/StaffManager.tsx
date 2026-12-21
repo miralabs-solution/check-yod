@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { UserPlus, Shield } from "lucide-react";
+import { UserPlus, Shield, Loader2 } from "lucide-react";
 import type { AdminUserRow } from "@check-yod/db";
 import { onboardAdminUserAction, toggleAdminActiveAction } from "../actions";
 
@@ -41,7 +41,7 @@ export function StaffManager({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="animate-fade-up space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-neutral-950">
           สิทธิ์เจ้าหน้าที่
@@ -95,8 +95,9 @@ export function StaffManager({
             <button
               type="submit"
               disabled={isPending}
-              className="h-9 flex-1 rounded-lg bg-[#7a1228] px-3.5 text-sm font-medium text-white transition-colors hover:bg-[#610d1f] disabled:opacity-60"
+              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#7a1228] px-3.5 text-sm font-medium text-white transition-all hover:bg-[#610d1f] active:scale-[0.98] disabled:opacity-60"
             >
+              {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               เพิ่ม
             </button>
           </div>
